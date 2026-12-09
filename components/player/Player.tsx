@@ -1,8 +1,10 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { activeAt, buildSubtitleCues, buildTermCards, findMentions, visibleCards } from '@/lib/timeline'
+import { activeAt, buildSubtitleCues, buildTermCards, findMentions, lastStartingBefore, visibleCards } from '@/lib/timeline'
 import type { VideoBundle, VideoSourceRef } from '@/lib/types'
+import Board from './Board'
 import { DubEngine } from './dubEngine'
+import { IconBack, IconFull, IconFwd, IconGear, IconList, IconNext, IconPause, IconPlay, IconPrev } from './icons'
 import { createHtmlVideoSource, createYouTubeSource, type MediaSource } from './sources'
 import styles from './Player.module.css'
 
@@ -19,6 +21,7 @@ interface Prefs {
   music: string | null | undefined
   showOriginalSubs: boolean
   showSidePanel: boolean
+  autoNext: boolean
 }
 
 function loadPrefs(): Partial<Prefs> {
@@ -37,13 +40,16 @@ const fmt = (t: number) => {
   return h ? `${h}:${String(m).padStart(2, '0')}:${ss}` : `${m}:${ss}`
 }
 
+type Popup = 'settings' | 'chapters' | null
+
 export default function Player({ bundle }: { bundle: VideoBundle }) {
-  const { video, source, langs, music } = bundle
+  const { video, source, langs, music, playlist } = bundle
   const stageRef = useRef<HTMLDivElement>(null)
   const hostRef = useRef<HTMLDivElement>(null)
   const mediaRef = useRef<MediaSource | null>(null)
   const dubRef = useRef<DubEngine | null>(null)
   const musicRef = useRef<HTMLAudioElement | null>(null)
+  const popupRef = useRef<HTMLDivElement>(null)
 
   const [sources, setSources] = useState<VideoSourceRef[]>(video.sources)
   const [sourceIdx, setSourceIdx] = useState(0)
@@ -51,6 +57,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   const [t, setT] = useState(0)
   const [playing, setPlaying] = useState(false)
   const [duration, setDuration] = useState(video.duration)
+  const [popup, setPopup] = useState<Popup>(null)
 
   const [lang, setLang] = useState(video.defaultLang)
   const [voiceByLang, setVoiceByLang] = useState<Record<string, string>>({})
@@ -61,9 +68,11 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   const [musicId, setMusicId] = useState<string | null | undefined>(undefined)
   const [showOriginalSubs, setShowOriginalSubs] = useState(true)
   const [showSidePanel, setShowSidePanel] = useState(true)
+  const [autoNext, setAutoNext] = useState(true)
   const [prefsLoaded, setPrefsLoaded] = useState(false)
+  const autoplayRef = useRef(false)
 
-  // ---- preferences (localStorage) ----
+  // ---- preferences (localStorage) + URL params ----
   useEffect(() => {
     const p = loadPrefs()
     if (p.lang && langs.some((l) => l.meta.code === p.lang)) setLang(p.lang)
@@ -75,32 +84,41 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     if (p.music !== undefined) setMusicId(p.music)
     if (p.showOriginalSubs !== undefined) setShowOriginalSubs(p.showOriginalSubs)
     if (p.showSidePanel !== undefined) setShowSidePanel(p.showSidePanel)
+    if (p.autoNext !== undefined) setAutoNext(p.autoNext)
     setPrefsLoaded(true)
+    const q = new URLSearchParams(location.search)
     // ?video=<url> plays a self-hosted file (e.g. an R2 link) instead of the configured source.
-    const override = new URLSearchParams(location.search).get('video')
+    const override = q.get('video')
     if (override) {
       setSources([{ type: 'url', url: override }, ...video.sources])
       setSourceIdx(0)
     }
+    autoplayRef.current = q.get('autoplay') === '1'
   }, [langs, video.sources])
   useEffect(() => {
     if (!prefsLoaded) return
-    const p: Prefs = { lang, voice: voiceByLang, origVolume, origMuted, dubVolume, musicVolume, music: musicId, showOriginalSubs, showSidePanel }
+    const p: Prefs = { lang, voice: voiceByLang, origVolume, origMuted, dubVolume, musicVolume, music: musicId, showOriginalSubs, showSidePanel, autoNext }
     localStorage.setItem(PREFS_KEY, JSON.stringify(p))
-  }, [prefsLoaded, lang, voiceByLang, origVolume, origMuted, dubVolume, musicVolume, musicId, showOriginalSubs, showSidePanel])
+  }, [prefsLoaded, lang, voiceByLang, origVolume, origMuted, dubVolume, musicVolume, musicId, showOriginalSubs, showSidePanel, autoNext])
 
   // ---- derived data for the selected language/voice ----
   const L = langs.find((l) => l.meta.code === lang) ?? langs[0]
   const voiceId = (L && voiceByLang[L.meta.code]) || L?.meta.defaultVoice
   const voice = L?.voices.find((v) => v.id === voiceId) ?? L?.voices[0]
+  const hasVoice = Boolean(voice?.clips.length)
+  const translated = Boolean(L && L.segments.some((s) => s.text.trim()))
   const subtitleCues = useMemo(() => (L ? buildSubtitleCues(L.segments, voice?.clips) : []), [L, voice])
   const termCards = useMemo(
     () => (L ? buildTermCards(L.terms, findMentions(L.terms, L.segments, source.cues, voice?.clips)) : []),
     [L, voice, source.cues],
   )
   const board = useMemo(() => (L ? [...L.board].sort((a, b) => a.start - b.start) : []), [L])
+  const chapters = useMemo(() => L?.chapters ?? [], [L])
   const effectiveMusicId = musicId === undefined ? (video.music !== undefined ? video.music : music.default) : musicId
   const musicTrack = music.tracks.find((m) => m.id === effectiveMusicId) ?? null
+  // Without a dub voice the original audio is the soundtrack.
+  const origVol = hasVoice ? origVolume : 1
+  const origMute = hasVoice ? origMuted : false
 
   // ---- media source lifecycle ----
   useEffect(() => {
@@ -110,7 +128,13 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     let cancelled = false
     let created: MediaSource | null = null
     setReady(false)
-    const onReady = () => !cancelled && setReady(true)
+    const onReady = () => {
+      if (cancelled) return
+      setReady(true)
+      const q = Number(new URLSearchParams(location.search).get('t'))
+      if (q > 0) created?.seek(q)
+      if (autoplayRef.current) created?.play()
+    }
     void (async () => {
       created =
         ref.type === 'youtube'
@@ -145,9 +169,9 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   useEffect(() => {
     const m = mediaRef.current
     if (!m || !ready) return
-    m.setVolume(origVolume)
-    m.setMuted(origMuted)
-  }, [ready, origVolume, origMuted])
+    m.setVolume(origVol)
+    m.setMuted(origMute)
+  }, [ready, origVol, origMute])
 
   // ---- background music ----
   useEffect(() => {
@@ -174,7 +198,19 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     if (musicRef.current) musicRef.current.volume = Math.min(1, musicVolume * (musicTrack?.volume ?? 1))
   }, [musicVolume, musicTrack])
 
+  // ---- playlist navigation ----
+  const prevItem = playlist && playlist.index > 0 ? playlist.items[playlist.index - 1] : undefined
+  const nextItem = playlist && playlist.index + 1 < playlist.items.length ? playlist.items[playlist.index + 1] : undefined
+  const goTo = useCallback((slug: string, autoplay: boolean) => {
+    location.href = `${BASE}/v/${slug}/${autoplay ? '?autoplay=1' : ''}`
+  }, [])
+
   // ---- clock ----
+  const endedRef = useRef(false)
+  const autoNextRef = useRef({ autoNext, nextItem, goTo })
+  useEffect(() => {
+    autoNextRef.current = { autoNext, nextItem, goTo }
+  }, [autoNext, nextItem, goTo])
   useEffect(() => {
     let raf = 0
     let last = -1
@@ -196,6 +232,12 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
         setPlaying(isPlaying)
         const d = m.duration()
         if (d && Math.abs(d - duration) > 1) setDuration(d)
+        const ended = m.ended()
+        if (ended && !endedRef.current) {
+          const { autoNext: on, nextItem: nx, goTo: go } = autoNextRef.current
+          if (on && nx) go(nx.slug, true)
+        }
+        endedRef.current = ended
       }
       raf = requestAnimationFrame(loop)
     }
@@ -214,6 +256,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     const m = mediaRef.current
     if (m) m.seek(Math.max(0, m.currentTime() + d))
   }, [])
+  const seekTo = useCallback((x: number) => mediaRef.current?.seek(x), [])
   const toggleFullscreen = useCallback(() => {
     const el = stageRef.current
     if (!el) return
@@ -230,181 +273,264 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
       else if (e.key === 'ArrowRight') seekBy(5)
       else if (e.key === 'f') toggleFullscreen()
       else if (e.key === 'm') setOrigMuted((x) => !x)
+      else if (e.key === 'Escape') setPopup(null)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [togglePlay, seekBy, toggleFullscreen])
+  useEffect(() => {
+    if (!popup) return
+    const onDown = (e: PointerEvent) => {
+      const el = e.target as HTMLElement
+      if (!popupRef.current?.contains(el) && !el.closest('[data-popup-toggle]')) setPopup(null)
+    }
+    window.addEventListener('pointerdown', onDown)
+    return () => window.removeEventListener('pointerdown', onDown)
+  }, [popup])
 
   const sub = activeAt(subtitleCues, t)
-  const orig = showOriginalSubs ? activeAt(source.cues, t) : undefined
+  const origCue = activeAt(source.cues, t)
+  const mainText = translated ? sub?.text : origCue?.text
+  const origText = translated && showOriginalSubs ? origCue?.text : undefined
   const boardNow = activeAt(board, t)
   const cards = visibleCards(termCards, t, 2)
+  const chapterSpans = useMemo(() => chapters.map((c) => ({ start: c.start, end: Infinity })), [chapters])
+  const chapterIdx = lastStartingBefore(chapterSpans, t)
+  const chapter = chapterIdx >= 0 ? chapters[chapterIdx] : undefined
+  const sideHasContent = board.length > 0 || (L?.terms.length ?? 0) > 0
 
   return (
     <div className={styles.wrap}>
-      <div ref={stageRef} className={`${styles.stage} ${showSidePanel ? '' : styles.noSide}`}>
+      <div ref={stageRef} className={`${styles.stage} ${showSidePanel && sideHasContent ? '' : styles.noSide}`}>
         <div className={styles.video}>
           <div ref={hostRef} className={styles.host} />
           {!ready && <div className={styles.loading}>Đang tải video…</div>}
         </div>
 
-        {showSidePanel && (
+        {showSidePanel && sideHasContent && (
           <aside className={styles.side}>
-            <section className={styles.board}>
-              <h3>{L?.meta.boardLabel ?? 'CHỮ TRÊN BẢNG'}</h3>
-              {boardNow ? (
-                <div key={boardNow.start} className={styles.fade}>
-                  {boardNow.lines.map((line, i) => (
-                    <p key={i}>{line}</p>
-                  ))}
-                </div>
-              ) : (
-                <p className={styles.muted}>—</p>
-              )}
+            <section className={styles.boardBox}>
+              <h3>{L?.meta.boardLabel ?? 'Trên bảng'}</h3>
+              {boardNow ? <Board lines={boardNow.lines} /> : <p className={styles.muted}>—</p>}
             </section>
-            <section className={styles.terms}>
-              <h3>{L?.meta.termsLabel ?? 'THUẬT NGỮ'}</h3>
-              {cards.map((c) => (
-                <div key={`${c.term.id}-${c.start}`} className={`${styles.card} ${styles.fade}`}>
-                  <div className={styles.cardTitle}>
-                    {c.term.label}
-                    {c.term.original && c.term.original.toLowerCase() !== c.term.label.toLowerCase() && (
-                      <span className={styles.orig}> · {c.term.original}</span>
-                    )}
+            {cards.length > 0 && (
+              <section className={styles.terms}>
+                <h3>{L?.meta.termsLabel ?? 'Thuật ngữ'}</h3>
+                {cards.map((c) => (
+                  <div key={`${c.term.id}-${c.start}`} className={styles.card}>
+                    <div className={styles.cardTitle}>
+                      {c.term.label}
+                      {c.term.original && c.term.original.toLowerCase() !== c.term.label.toLowerCase() && (
+                        <span className={styles.orig}> · {c.term.original}</span>
+                      )}
+                    </div>
+                    <div className={styles.cardBody}>{c.term.explain}</div>
                   </div>
-                  <div className={styles.cardBody}>{c.term.explain}</div>
-                </div>
-              ))}
-            </section>
+                ))}
+              </section>
+            )}
           </aside>
         )}
 
         <div className={styles.subs}>
-          <div className={styles.subMain}>{sub?.text ?? ''}</div>
-          {showOriginalSubs && <div className={styles.subOrig}>{orig?.text ?? ''}</div>}
+          <div className={styles.subMain}>{mainText ?? ''}</div>
+          {translated && showOriginalSubs && <div className={styles.subOrig}>{origText ?? ''}</div>}
         </div>
 
         <div className={styles.controls}>
-          <button className={styles.play} onClick={togglePlay} aria-label={playing ? 'Tạm dừng' : 'Phát'}>
-            {playing ? '❚❚' : '▶'}
+          {prevItem && (
+            <button className={styles.icon} onClick={() => goTo(prevItem.slug, false)} title={`Bài trước: ${prevItem.title}`} aria-label="Bài trước">
+              <IconPrev />
+            </button>
+          )}
+          <button className={styles.icon} onClick={togglePlay} aria-label={playing ? 'Tạm dừng' : 'Phát'}>
+            {playing ? <IconPause /> : <IconPlay />}
           </button>
-          <button className={styles.skip} onClick={() => seekBy(-10)} aria-label="Lùi 10 giây">
-            −10
+          {nextItem && (
+            <button className={styles.icon} onClick={() => goTo(nextItem.slug, false)} title={`Bài sau: ${nextItem.title}`} aria-label="Bài sau">
+              <IconNext />
+            </button>
+          )}
+          <button className={`${styles.icon} ${styles.skip}`} onClick={() => seekBy(-10)} aria-label="Lùi 10 giây">
+            <IconBack />
           </button>
-          <button className={styles.skip} onClick={() => seekBy(10)} aria-label="Tới 10 giây">
-            +10
+          <button className={`${styles.icon} ${styles.skip}`} onClick={() => seekBy(10)} aria-label="Tới 10 giây">
+            <IconFwd />
           </button>
-          <input
-            className={styles.seek}
-            type="range"
-            min={0}
-            max={duration || 1}
-            step={0.5}
-            value={t}
-            onChange={(e) => mediaRef.current?.seek(Number(e.target.value))}
-            aria-label="Thanh thời gian"
-          />
+          <div className={styles.seekWrap}>
+            <input
+              className={styles.seek}
+              type="range"
+              min={0}
+              max={duration || 1}
+              step={0.5}
+              value={t}
+              onChange={(e) => seekTo(Number(e.target.value))}
+              aria-label="Thanh thời gian"
+            />
+            {chapters.map((c, i) =>
+              i > 0 ? <span key={i} className={styles.tick} style={{ left: `${(c.start / (duration || 1)) * 100}%` }} /> : null,
+            )}
+          </div>
           <span className={styles.time}>
             {fmt(t)} / {fmt(duration)}
           </span>
-          <button onClick={toggleFullscreen} aria-label="Toàn màn hình">
-            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden>
-              <path d="M1 5V1h4M9 1h4v4M13 9v4H9M5 13H1V9" />
-            </svg>
+          {chapters.length > 0 && (
+            <button
+              data-popup-toggle
+              className={`${styles.icon} ${popup === 'chapters' ? styles.active : ''}`}
+              onClick={() => setPopup((p) => (p === 'chapters' ? null : 'chapters'))}
+              aria-label="Các chương"
+              title={chapter?.title}
+            >
+              <IconList />
+            </button>
+          )}
+          <button
+            data-popup-toggle
+            className={`${styles.icon} ${popup === 'settings' ? styles.active : ''}`}
+            onClick={() => setPopup((p) => (p === 'settings' ? null : 'settings'))}
+            aria-label="Cài đặt"
+          >
+            <IconGear />
           </button>
+          <button className={styles.icon} onClick={toggleFullscreen} aria-label="Toàn màn hình">
+            <IconFull />
+          </button>
+
+          {popup === 'chapters' && (
+            <div ref={popupRef} className={styles.popup} role="dialog" aria-label="Các chương">
+              <div className={styles.popupTitle}>Chương</div>
+              {chapters.map((c, i) => (
+                <button
+                  key={i}
+                  className={`${styles.chapter} ${i === chapterIdx ? styles.current : ''}`}
+                  onClick={() => {
+                    seekTo(c.start)
+                    setPopup(null)
+                  }}
+                >
+                  <span className={styles.chapterTime}>{fmt(c.start)}</span>
+                  {c.title}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {popup === 'settings' && (
+            <div ref={popupRef} className={styles.popup} role="dialog" aria-label="Cài đặt">
+              <label className={styles.field}>
+                <span>Ngôn ngữ</span>
+                <select value={L?.meta.code} onChange={(e) => setLang(e.target.value)}>
+                  {langs.map((l) => (
+                    <option key={l.meta.code} value={l.meta.code}>
+                      {l.meta.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={styles.field}>
+                <span>Giọng lồng</span>
+                <select
+                  value={voice?.id ?? ''}
+                  onChange={(e) => L && setVoiceByLang((v) => ({ ...v, [L.meta.code]: e.target.value }))}
+                  disabled={!L?.voices.length}
+                >
+                  {L?.voices.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.name}
+                    </option>
+                  ))}
+                  {!L?.voices.length && <option value="">Chưa có — đang phát tiếng gốc</option>}
+                </select>
+              </label>
+              {hasVoice && (
+                <label className={styles.field}>
+                  <span>Âm lượng giọng lồng</span>
+                  <input type="range" min={0} max={1} step={0.05} value={dubVolume} onChange={(e) => setDubVolume(Number(e.target.value))} />
+                </label>
+              )}
+              <div className={styles.field}>
+                <span>Tiếng gốc</span>
+                <span className={styles.row}>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={origVol}
+                    disabled={!hasVoice || origMuted}
+                    onChange={(e) => setOrigVolume(Number(e.target.value))}
+                    aria-label="Âm lượng tiếng gốc"
+                  />
+                  {hasVoice && (
+                    <button className={styles.toggle} onClick={() => setOrigMuted((m) => !m)}>
+                      {origMuted ? 'Bật' : 'Tắt'}
+                    </button>
+                  )}
+                </span>
+              </div>
+              <div className={styles.field}>
+                <span>Nhạc nền</span>
+                <span className={styles.row}>
+                  <select value={effectiveMusicId ?? ''} onChange={(e) => setMusicId(e.target.value || null)} aria-label="Nhạc nền">
+                    <option value="">Không</option>
+                    {music.tracks.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.title}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1}
+                    step={0.05}
+                    value={musicVolume}
+                    disabled={!musicTrack}
+                    onChange={(e) => setMusicVolume(Number(e.target.value))}
+                    aria-label="Âm lượng nhạc nền"
+                  />
+                </span>
+              </div>
+              <label className={styles.check}>
+                <input type="checkbox" checked={showOriginalSubs} onChange={(e) => setShowOriginalSubs(e.target.checked)} />
+                Phụ đề gốc
+              </label>
+              <label className={styles.check}>
+                <input type="checkbox" checked={showSidePanel} onChange={(e) => setShowSidePanel(e.target.checked)} />
+                Bảng &amp; thuật ngữ
+              </label>
+              {playlist && (
+                <label className={styles.check}>
+                  <input type="checkbox" checked={autoNext} onChange={(e) => setAutoNext(e.target.checked)} />
+                  Tự phát bài tiếp
+                </label>
+              )}
+              {sources.length > 1 && (
+                <label className={styles.field}>
+                  <span>Nguồn video</span>
+                  <select value={sourceIdx} onChange={(e) => setSourceIdx(Number(e.target.value))}>
+                    {sources.map((s, i) => (
+                      <option key={i} value={i}>
+                        {s.type === 'youtube' ? 'YouTube' : 'Tự host'}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+            </div>
+          )}
         </div>
       </div>
 
-      <div className={styles.settings}>
-        <label>
-          Ngôn ngữ
-          <select value={L?.meta.code} onChange={(e) => setLang(e.target.value)}>
-            {langs.map((l) => (
-              <option key={l.meta.code} value={l.meta.code}>
-                {l.meta.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Giọng
-          <select
-            value={voice?.id ?? ''}
-            onChange={(e) => L && setVoiceByLang((v) => ({ ...v, [L.meta.code]: e.target.value }))}
-            disabled={!L?.voices.length}
-          >
-            {L?.voices.map((v) => (
-              <option key={v.id} value={v.id}>
-                {v.name}
-              </option>
-            ))}
-            {!L?.voices.length && <option value="">(chưa có giọng)</option>}
-          </select>
-        </label>
-        <label>
-          Giọng lồng
-          <input type="range" min={0} max={1} step={0.05} value={dubVolume} onChange={(e) => setDubVolume(Number(e.target.value))} />
-        </label>
-        <label>
-          Tiếng gốc
-          <span className={styles.row}>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={origVolume}
-              disabled={origMuted}
-              onChange={(e) => setOrigVolume(Number(e.target.value))}
-            />
-            <button className={origMuted ? styles.on : ''} onClick={() => setOrigMuted((m) => !m)}>
-              {origMuted ? 'Đang tắt' : 'Tắt'}
-            </button>
-          </span>
-        </label>
-        <label>
-          Nhạc nền
-          <span className={styles.row}>
-            <select value={effectiveMusicId ?? ''} onChange={(e) => setMusicId(e.target.value || null)}>
-              <option value="">Không</option>
-              {music.tracks.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.title}
-                </option>
-              ))}
-            </select>
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.05}
-              value={musicVolume}
-              disabled={!musicTrack}
-              onChange={(e) => setMusicVolume(Number(e.target.value))}
-            />
-          </span>
-        </label>
-        <label className={styles.check}>
-          <input type="checkbox" checked={showOriginalSubs} onChange={(e) => setShowOriginalSubs(e.target.checked)} />
-          Phụ đề gốc
-        </label>
-        <label className={styles.check}>
-          <input type="checkbox" checked={showSidePanel} onChange={(e) => setShowSidePanel(e.target.checked)} />
-          Bảng &amp; thuật ngữ
-        </label>
-        {sources.length > 1 && (
-          <label>
-            Nguồn video
-            <select value={sourceIdx} onChange={(e) => setSourceIdx(Number(e.target.value))}>
-              {sources.map((s, i) => (
-                <option key={i} value={i}>
-                  {s.type === 'youtube' ? 'YouTube' : 'Tự host'}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
-      </div>
+      {(chapter || !translated || !hasVoice) && (
+        <div className={styles.meta}>
+          {chapter && <span>{chapter.title}</span>}
+          {!translated && <span className={styles.badge}>Chưa dịch — đang hiện phụ đề gốc</span>}
+          {translated && !hasVoice && <span className={styles.badge}>Chưa lồng tiếng</span>}
+        </div>
+      )}
     </div>
   )
 }

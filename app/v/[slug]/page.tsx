@@ -1,7 +1,8 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Player from '@/components/player/Player'
-import { listVideos, loadVideo } from '@/lib/content'
+import Episodes, { thumb } from '@/components/site/Episodes'
+import { listVideos, loadVideo, videoMeta } from '@/lib/content'
 
 export const dynamicParams = false
 
@@ -20,11 +21,26 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
   return (
     <main>
       <header className="site">
-        <Link href="/">← Lecture Dub</Link>
+        {bundle.playlist ? (
+          <Link href={`/p/${bundle.playlist.slug}/`}>
+            ← {bundle.playlist.title} · {bundle.playlist.index + 1}/{bundle.playlist.items.length}
+          </Link>
+        ) : (
+          <Link href="/">← Lecture Dub</Link>
+        )}
         <h1>{bundle.video.title}</h1>
       </header>
       <Player bundle={bundle} />
       {bundle.video.description && <p className="desc">{bundle.video.description}</p>}
+      {bundle.playlist && (
+        <>
+          <div className="section-title">{bundle.playlist.title}</div>
+          <Episodes
+            current={slug}
+            items={bundle.playlist.items.map((it) => ({ ...it, thumb: thumb(videoMeta(it.slug).sources) }))}
+          />
+        </>
+      )}
     </main>
   )
 }

@@ -1,0 +1,116 @@
+.board {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 15px;
+  line-height: 1.35;
+  color: #ececec;
+}
+.line {
+  animation: write 0.45s ease-out;
+}
+@keyframes write {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+.title {
+  font-weight: 700;
+  font-size: 16px;
+  padding-bottom: 3px;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.55);
+  align-self: flex-start;
+}
+.subtitle {
+  font-weight: 600;
+  color: #cfcfcf;
+}
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.node {
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 6px;
+  padding: 1px 7px;
+}
+.plain {
+  padding: 1px 0;
+}
+.arrow,
+.op {
+  color: #9a9a9a;
+  font-weight: 700;
+}
+.op {
+  font-size: 17px;
+}
+.down {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #bdbdbd;
+  font-size: 13px;
+  padding-left: 10px;
+}
+.downArrow {
+  font-size: 18px;
+  line-height: 1;
+  color: #9a9a9a;
+}
+.item {
+  display: flex;
+  gap: 7px;
+}
+.marker {
+  color: #9a9a9a;
+  min-width: 10px;
+}
+.quote {
+  border-left: 2px solid rgba(255, 255, 255, 0.4);
+  padding-left: 9px;
+  font-style: italic;
+  color: #dcdcdc;
+}
+.table {
+  border-collapse: collapse;
+  font-size: 13.5px;
+}
+.table td {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+  padding: 3px 10px 3px 0;
+}
+.table tr:first-child td {
+  font-weight: 600;
+  border-bottom-color: rgba(255, 255, 255, 0.45);
+}
+.text {
+}
+.hl {
+  color: #f5d76e;
+  font-weight: 600;
+}
+.strike,
+.crossed .node,
+.crossed > span:not(.x):not(.arrow),
+.crossed.text {
+  text-decoration: line-through;
+  text-decoration-color: rgba(255, 120, 120, 0.85);
+  text-decoration-thickness: 2px;
+}
+.x {
+  color: #ff8a8a;
+  font-weight: 700;
+  text-decoration: none;
+}
+.ok {
+  color: #9be39b;
+  font-weight: 700;
+}

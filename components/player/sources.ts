@@ -7,6 +7,7 @@ export interface MediaSource {
   duration(): number
   /** True only while content (not an ad, not buffering) is actually playing. */
   isPlaying(): boolean
+  ended(): boolean
   playbackRate(): number
   play(): void
   pause(): void
@@ -72,6 +73,7 @@ export async function createYouTubeSource(host: HTMLElement, videoId: string, on
     currentTime: () => (ready ? player.getCurrentTime() : 0),
     duration: () => (ready ? player.getDuration() : 0),
     isPlaying: () => ready && player.getPlayerState() === Y.PlayerState.PLAYING,
+    ended: () => ready && player.getPlayerState() === Y.PlayerState.ENDED,
     playbackRate: () => (ready ? player.getPlaybackRate() : 1),
     play: () => player.playVideo(),
     pause: () => player.pauseVideo(),
@@ -105,6 +107,7 @@ export function createHtmlVideoSource(host: HTMLElement, url: string, poster: st
     currentTime: () => v.currentTime,
     duration: () => v.duration || 0,
     isPlaying: () => !v.paused && !v.ended && v.readyState >= 3,
+    ended: () => v.ended,
     playbackRate: () => v.playbackRate,
     play: () => void v.play(),
     pause: () => v.pause(),
