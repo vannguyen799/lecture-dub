@@ -1,0 +1,70 @@
+/** validate [slug] — schema sanity, stale clips, overlaps, term coverage, board ordering. Exit 1 on errors. */
+import fs from 'node:fs'
+import path from 'node:path'
+import { listVideos, loadVideo, PUBLIC } from '@/lib/content'
+import { findMentions, phraseRegex } from '@/lib/timeline'
+import { clipHash } from './tts'
+import type { Args } from './util'
+
+export function validate(a: Args): boolean {
+  const slugs = a._[1] ? [a._[1]] : listVideos().map((v) => v.slug)
+  let errors = 0
+  let warns = 0
+  const err = (m: string) => (errors++, console.log(`  ✗ ${m}`))
+  const warn = (m: string) => (warns++, console.log(`  ! ${m}`))
+  for (const slug of slugs) {
+    console.log(slug)
+    const b = loadVideo(slug)
+    if (b.video.slug !== slug) err(`video.json slug "${b.video.slug}" ≠ folder`)
+    if (!b.video.sources.length) err('no video sources')
+    if (!b.langs.some((l) => l.meta.code === b.video.defaultLang)) err(`defaultLang ${b.video.defaultLang} has no langs/ folder`)
+    if (b.video.music && !b.music.tracks.some((m) => m.id === b.video.music)) err(`music "${b.video.music}" not in content/music.json`)
+    for (const L of b.langs) {
+      const code = L.meta.code
+      const ids = new Set<number>()
+      let prev = -1
+      for (const s of L.segments) {
+        if (ids.has(s.id)) err(`${code}: duplicate segment id ${s.id}`)
+        ids.add(s.id)
+        if (s.start < prev) err(`${code}: segment ${s.id} out of order`)
+        if (s.end <= s.start) err(`${code}: segment ${s.id} end ≤ start`)
+        // empty text is fine for fillers ("Okay?", "[laughs]") — no clip is generated
+        if (!s.text.trim() && !/^(?:\[[^\]]*\]|ok(?:ay)?|uh|um|so)[.?!,]*$/i.test(s.src.trim())) warn(`${code}: segment ${s.id} untranslated`)
+        prev = s.start
+      }
+      if (L.voices.length && !L.voices.some((v) => v.id === L.meta.defaultVoice)) err(`${code}: defaultVoice "${L.meta.defaultVoice}" missing`)
+      for (const v of L.voices) {
+        const bySeg = new Map(v.clips.map((c) => [c.seg, c]))
+        let stale = 0
+        let missing = 0
+        let lateSum = 0
+        for (const s of L.segments) {
+          if (!s.text.trim()) continue
+          const c = bySeg.get(s.id)
+          if (!c) {
+            missing++
+            continue
+          }
+          if (c.hash !== clipHash(s.text, v, code)) stale++
+          if (!fs.existsSync(path.join(PUBLIC, c.file))) err(`${code}/${v.id}: file missing ${c.file}`)
+          lateSum = Math.max(lateSum, c.t0 - s.start)
+        }
+        if (missing) warn(`${code}/${v.id}: ${missing} segments without clip → run tts`)
+        if (stale) warn(`${code}/${v.id}: ${stale} clips stale (text/voice changed) → run tts`)
+        if (lateSum > 2) warn(`${code}/${v.id}: a clip starts ${lateSum.toFixed(1)} s after its segment (overrun) — shorten lines`)
+      }
+      for (let i = 1; i < L.board.length; i++) if (L.board[i].start < L.board[i - 1].start) err(`${code}: board not sorted at ${i}`)
+      const mentions = findMentions(L.terms, L.segments, b.source.cues, L.voices[0]?.clips)
+      const termIds = new Set<string>()
+      for (const t of L.terms) {
+        if (termIds.has(t.id)) err(`${code}: duplicate term id ${t.id}`)
+        termIds.add(t.id)
+        if (!t.matchTarget.length && !t.matchSource.length) err(`${code}: term ${t.id} has no match phrases`)
+        if (!mentions.some((m) => m.termId === t.id)) warn(`${code}: term ${t.id} never mentioned`)
+        if (t.matchTarget.length && !L.segments.some((s) => phraseRegex(t.matchTarget)?.test(s.text))) warn(`${code}: term ${t.id} not found in the translation`)
+      }
+    }
+  }
+  console.log(`${errors} errors, ${warns} warnings`)
+  return errors === 0
+}
