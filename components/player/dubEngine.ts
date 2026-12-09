@@ -3,6 +3,11 @@
  * Plays per-line dub clips in sync with the video clock.
  * Two <audio> elements alternate: one plays the active clip, the other preloads the next one,
  * so line changes are gapless without decoding the whole track up front.
+ *
+ * Click-free playback:
+ *  - the clock passed to tick() must be smooth (see SmoothClock) — YouTube's currentTime moves in steps;
+ *  - a playing clip is only re-seeked when it drifts more than SEEK_DRIFT, and at most once per SEEK_COOLDOWN;
+ *  - every start/stop/switch goes through a short volume ramp instead of cutting the waveform.
  */
 import { activeAt, lastStartingBefore } from '@/lib/timeline'
 import type { VoiceClip } from '@/lib/types'
@@ -10,9 +15,17 @@ import type { VoiceClip } from '@/lib/types'
 interface Slot {
   el: HTMLAudioElement
   clip: VoiceClip | null
+  /** Envelope 0..1 applied on top of volume×gain. */
+  env: number
+  /** Where the envelope is heading; the slot is paused once it reaches 0. */
+  target: 0 | 1
 }
 
-const DRIFT_TOLERANCE = 0.3
+const SEEK_DRIFT = 0.5
+const SEEK_COOLDOWN = 2000 // ms
+/** Seconds into a clip below which we start it from the top instead of seeking (seeking at start clicks). */
+const START_SLACK = 0.25
+const RAMP = 0.06 // seconds for a full fade
 
 export class DubEngine {
   private slots: [Slot, Slot]
@@ -20,12 +33,14 @@ export class DubEngine {
   private clips: (VoiceClip & { start: number; end: number })[] = []
   private volume = 1
   private gain = 1
+  private lastSeek = 0
+  private lastTick = 0
 
   constructor(private basePath = '') {
     const mk = (): Slot => {
       const el = new Audio()
       el.preload = 'auto'
-      return { el, clip: null }
+      return { el, clip: null, env: 0, target: 0 }
     }
     this.slots = [mk(), mk()]
   }
@@ -39,53 +54,83 @@ export class DubEngine {
 
   setVolume(v: number): void {
     this.volume = Math.max(0, Math.min(1, v))
-    const out = Math.min(1, this.volume * this.gain)
-    for (const s of this.slots) s.el.volume = out
+    for (const s of this.slots) this.applyVolume(s)
   }
 
   stop(): void {
-    for (const s of this.slots) s.el.pause()
+    for (const s of this.slots) {
+      s.target = 0
+      s.env = 0
+      s.el.pause()
+    }
   }
 
-  /** Call every animation frame with the video clock. */
+  /** Call every animation frame with a smooth video clock. */
   tick(t: number, playing: boolean, rate = 1): void {
+    const nowMs = performance.now()
+    const dt = this.lastTick ? Math.min(0.1, (nowMs - this.lastTick) / 1000) : 0.016
+    this.lastTick = nowMs
+
     const active = playing ? activeAt(this.clips, t) : undefined
     const cur = this.slots[this.current]
     if (!active) {
-      if (!cur.el.paused) cur.el.pause()
+      cur.target = 0
       this.preloadAfter(t)
-      return
-    }
-    let slot = cur
-    if (cur.clip?.file !== active.file) {
-      const other = this.slots[1 - this.current]
-      if (other.clip?.file === active.file) {
-        cur.el.pause()
+    } else {
+      let slot = cur
+      if (cur.clip?.file !== active.file) {
+        // switch: fade the old one out on its own slot, start the new one on the other slot
+        const other = this.slots[1 - this.current]
+        cur.target = 0
+        if (other.clip?.file !== active.file) this.load(other, active)
         this.current = 1 - this.current
         slot = other
+        const offset = t - active.t0
+        slot.el.currentTime = offset > START_SLACK ? offset : 0
+        slot.env = offset > START_SLACK ? 0 : 1 // a clip starting at its own beginning needs no fade-in
       } else {
-        this.load(cur, active)
+        const drift = slot.el.currentTime - (t - active.t0)
+        if (Math.abs(drift) > SEEK_DRIFT && nowMs - this.lastSeek > SEEK_COOLDOWN && !slot.el.seeking) {
+          this.lastSeek = nowMs
+          slot.el.currentTime = Math.max(0, t - active.t0)
+          slot.env = 0
+        }
       }
-      slot.el.currentTime = Math.max(0, t - active.t0)
-    } else if (Math.abs(slot.el.currentTime - (t - active.t0)) > DRIFT_TOLERANCE) {
-      slot.el.currentTime = Math.max(0, t - active.t0)
+      slot.target = 1
+      if (slot.el.playbackRate !== rate) slot.el.playbackRate = rate
+      if (slot.el.paused) void slot.el.play().catch(() => {})
+      this.preloadAfter(active.end - 0.01)
     }
-    if (slot.el.playbackRate !== rate) slot.el.playbackRate = rate
-    if (slot.el.paused) void slot.el.play().catch(() => {})
-    this.preloadAfter(active.end - 0.01)
+
+    // envelopes
+    for (const s of this.slots) {
+      if (s.env !== s.target) {
+        const step = dt / RAMP
+        s.env = s.target > s.env ? Math.min(1, s.env + step) : Math.max(0, s.env - step)
+        this.applyVolume(s)
+      }
+      if (s.env === 0 && s.target === 0 && !s.el.paused) s.el.pause()
+    }
+  }
+
+  private applyVolume(s: Slot): void {
+    s.el.volume = Math.max(0, Math.min(1, this.volume * this.gain * s.env))
   }
 
   private load(slot: Slot, clip: VoiceClip): void {
     slot.clip = clip
     slot.el.src = this.basePath + clip.file
-    slot.el.volume = Math.min(1, this.volume * this.gain)
+    slot.env = 0
+    slot.target = 0
+    this.applyVolume(slot)
   }
 
   private preloadAfter(t: number): void {
     const i = lastStartingBefore(this.clips, t) + 1
     const next = this.clips[i]
     const idle = this.slots[1 - this.current]
-    if (next && idle.clip?.file !== next.file) this.load(idle, next)
+    // never replace a slot that is still fading out
+    if (next && idle.clip?.file !== next.file && idle.env === 0) this.load(idle, next)
   }
 
   destroy(): void {
@@ -93,5 +138,27 @@ export class DubEngine {
       s.el.pause()
       s.el.removeAttribute('src')
     }
+  }
+}
+
+/**
+ * Turns a stepwise media clock (YouTube updates currentTime in coarse steps) into a smooth one:
+ * extrapolate with the wall clock while playing, follow small differences slowly, jump on real seeks.
+ */
+export class SmoothClock {
+  private t = 0
+  private at = 0
+
+  read(raw: number, playing: boolean, rate: number): number {
+    const now = performance.now()
+    if (!playing || !this.at) {
+      this.t = raw
+    } else {
+      const predicted = this.t + ((now - this.at) / 1000) * rate
+      const err = raw - predicted
+      this.t = Math.abs(err) > 0.4 ? raw : predicted + err * 0.05
+    }
+    this.at = now
+    return this.t
   }
 }

@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { activeAt, buildSubtitleCues, buildTermCards, findMentions, lastStartingBefore, visibleCards } from '@/lib/timeline'
 import type { VideoBundle, VideoSourceRef } from '@/lib/types'
 import Board from './Board'
-import { DubEngine } from './dubEngine'
+import { DubEngine, SmoothClock } from './dubEngine'
 import { IconBack, IconFull, IconFwd, IconGear, IconList, IconNext, IconPause, IconPlay, IconPrev } from './icons'
 import { createHtmlVideoSource, createYouTubeSource, type MediaSource } from './sources'
 import styles from './Player.module.css'
@@ -229,12 +229,14 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   useEffect(() => {
     let raf = 0
     let last = -1
+    const clock = new SmoothClock()
     const loop = () => {
       const m = mediaRef.current
       if (m) {
-        const now = m.currentTime()
         const isPlaying = m.isPlaying()
-        dubRef.current?.tick(now, isPlaying, m.playbackRate())
+        const rate = m.playbackRate()
+        const now = clock.read(m.currentTime(), isPlaying, rate)
+        dubRef.current?.tick(now, isPlaying, rate)
         const mu = musicRef.current
         if (mu?.src) {
           if (isPlaying && mu.paused) void mu.play().catch(() => {})
