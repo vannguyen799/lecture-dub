@@ -3,7 +3,8 @@
   "title": "Game Theory #6:  The World's Bank",
   "description": "In this Thursday, January 22, 2026 lecture to his Beijing high school students, Professor Jiang explains how the British empire evolved into an offshore financial system.",
   "sources": [
-    {"type":"youtube","id":"CbamEcNuDXo"}
+    {"type":"youtube","id":"CbamEcNuDXo"},
+    {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 2701,
   "sourceLang": "en",

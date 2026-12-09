@@ -3,7 +3,8 @@
   "title": "Game Theory #4:  The Immigration Trap",
   "description": "In this Thursday, January 15, 2026 lecture to his Beijing high school students, Professor Jiang uses the example of immigration to illustrate how games are rigged.  ",
   "sources": [
-    {"type":"youtube","id":"35HRPLVyF0g"}
+    {"type":"youtube","id":"35HRPLVyF0g"},
+    {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 2777,
   "sourceLang": "en",

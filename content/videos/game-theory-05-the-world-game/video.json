@@ -3,7 +3,8 @@
   "title": "Game Theory #5:  The World Game",
   "description": "In this Tuesday, January 20, 2026 lecture to his Beijing high school students, Professor Jiang uses game theory to explain how states rise and fall.",
   "sources": [
-    {"type":"youtube","id":"ybufqRY77PQ"}
+    {"type":"youtube","id":"ybufqRY77PQ"},
+    {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3436,
   "sourceLang": "en",

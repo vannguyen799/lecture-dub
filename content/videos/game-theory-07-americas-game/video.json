@@ -3,7 +3,8 @@
   "title": "Game Theory #7:  America's Game",
   "description": "In this Tuesday, January 27, 2026 lecture to his Beijing high school students, Professor Jiang explains why America is more of a nation-game than it is a nation-state.",
   "sources": [
-    {"type":"youtube","id":"ijnkCt1QK6k"}
+    {"type":"youtube","id":"ijnkCt1QK6k"},
+    {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 2911,
   "sourceLang": "en",

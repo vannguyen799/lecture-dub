@@ -3,7 +3,8 @@
   "title": "Game Theory #1:  The Dating Game",
   "description": "In this Tuesday, January 6, 2026 lecture to his Beijing high school students, Professor Jiang introduces the concept of game theory, and how it applies to the dating game.",
   "sources": [
-    {"type":"youtube","id":"hE4l9WyLF3U"}
+    {"type":"youtube","id":"hE4l9WyLF3U"},
+    {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 2973,
   "sourceLang": "en",

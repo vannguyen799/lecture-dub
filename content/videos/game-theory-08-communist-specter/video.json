@@ -3,10 +3,8 @@
   "title": "Game Theory #8: Bóng ma Cộng sản (Communist Specter)",
   "description": "Giáo sư Jiang (Predictive History) giải thích chủ nghĩa Marx từ góc nhìn lý thuyết trò chơi: nó là gì, từ đâu ra và vì sao thành công. Lồng tiếng Việt, phụ đề song ngữ.",
   "sources": [
-    {
-      "type": "youtube",
-      "id": "axqDLhWs93Q"
-    }
+    {"type":"youtube","id":"axqDLhWs93Q"},
+    {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3324.561,
   "sourceLang": "en",

@@ -3,7 +3,8 @@
   "title": "Game Theory #2:  Why Schools Suck",
   "description": "In this Thursday, January 8, 2026 lecture to his Beijing high school students, Professor Jiang uses game theory to explore the limitations of schools.",
   "sources": [
-    {"type":"youtube","id":"kS-muAuq62E"}
+    {"type":"youtube","id":"kS-muAuq62E"},
+    {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 2945,
   "sourceLang": "en",
