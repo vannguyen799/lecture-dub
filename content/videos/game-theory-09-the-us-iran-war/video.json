@@ -1,0 +1,21 @@
+{
+  "slug": "game-theory-09-the-us-iran-war",
+  "title": "Game Theory #9: Chiến tranh Mỹ – Iran (The US-Iran War)",
+  "description": "Giáo sư Jiang (Predictive History) dùng lý thuyết trò chơi phân tích cuộc chiến Mỹ – Israel với Iran vừa nổ ra: vì sao Iran đánh vào các nước vùng Vịnh, eo biển Hormuz, nguồn nước và chiến lược của mỗi bên. Bài giảng ngày 3/3/2026, lồng tiếng Việt.",
+  "sources": [
+    {"type":"youtube","id":"jIS2eB-rGv0"},
+    {"type":"url","url":"","label":"Backup"}
+  ],
+  "duration": 2725,
+  "sourceLang": "en",
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 142,
+    "style": "Lively, conversational lecturer: short punchy sentences, frequent check-ins (\"okay?\", \"all right?\", \"guys\"), repeats key words for emphasis, dry irony and occasional mock-shouting, then calm step-by-step explanation over maps; pauses often while pointing at the board."
+  }
+}

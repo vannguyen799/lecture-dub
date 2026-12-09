@@ -1,0 +1,11 @@
+[
+  {"match": "Khamenei", "say": "Kha-mê-nây", "note": "Lãnh tụ tối cao Iran"},
+  {"match": "Hormuz", "say": "Hoóc-mút", "note": "eo biển Hormuz"},
+  {"match": "Tehran", "say": "Tê-hê-ran"},
+  {"match": "Shahed", "say": "Sa-hết", "note": "máy bay không người lái của Iran"},
+  {"match": "Bahrain", "say": "Ba-ranh"},
+  {"match": "Qatar", "say": "Ca-ta"},
+  {"match": "Kuwait", "say": "Cô-oét"},
+  {"match": "Urmia", "say": "U-rơ-mi-a", "note": "hồ Urmia"},
+  {"match": "Pax Islamica", "say": "Pắc Ít-xla-mi-ca"}
+]

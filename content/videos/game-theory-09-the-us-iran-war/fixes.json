@@ -1,0 +1,20 @@
+[
+  ["\\bannihilation plant\\b", "desalination plant"],
+  ["\\bfear match-up\\b", "fair match-up"],
+  ["\\bwar shipping out\\b", "war is shaping up"],
+  ["\\bpetrol dollars\\b", "petrodollars"],
+  ["\\belectrical chemical process\\b", "electrochemical process"],
+  ["\\bIran so inhabitable\\b", "Iran so uninhabitable"],
+  ["\\bLake Urmia in northern Iraq\\b", "Lake Urmia in northern Iran"],
+  ["\\banywhere in Iraq\\b", "anywhere in Iran"],
+  ["\\bin the Middle East, in Iraq\\b", "in the Middle East, in Iran"],
+  ["\\bmap of war supply of\\b", "map of water supply, of"],
+  ["\\bwe're going to have oil in\\b", "we're going to run out of oil in"],
+  ["\\bThey would need to have closed\\b", "They have now closed"],
+  ["\\bthe other (?:um )?caliphate\\b", "their caliph"],
+  ["\\bwhich forces jihad\\b", "which fuels jihad"],
+  ["\\bSo, 20%", "So, 200%"],
+  ["\\bin Iran, okay\\? So, I think Iran will be the first\\b", "in Bahrain, okay? So, I think Bahrain will be the first"],
+  ["\\bI think Iran will be the first to fall\\b", "I think Bahrain will be the first to fall"],
+  ["\\bit has no oil, no water\\b", "it has no soil, no water"]
+]
