@@ -10,7 +10,7 @@ import { langDir, loadLang, PUBLIC, readJson, ROOT, videoDir, voicePath, writeJs
 import { placeClips } from '@/lib/fit'
 import type { LexiconEntry, Segment, VideoMeta, VoiceClip, VoiceTrack } from '@/lib/types'
 import { providers } from './providers'
-import { encodeClip, pool, probeDuration, sha, str, type Args } from './util'
+import { ENCODE_VERSION, encodeClip, pool, probeDuration, sha, str, type Args } from './util'
 
 const CACHE = path.join(ROOT, '.cache', 'tts')
 
@@ -82,7 +82,7 @@ export async function tts(a: Args): Promise<void> {
       continue
     }
     if (!r) continue
-    const name = `${String(p.seg).padStart(4, '0')}-${r.hash}${p.tempo !== 1 ? `-t${Math.round(p.tempo * 100)}` : ''}.mp3`
+    const name = `${String(p.seg).padStart(4, '0')}-${r.hash}${p.tempo !== 1 ? `-t${Math.round(p.tempo * 100)}` : ''}-e${ENCODE_VERSION}.mp3`
     const out = path.join(outDir, name)
     if (!fs.existsSync(out)) encodeClip(r.file, out, p.tempo)
     keep.add(out)

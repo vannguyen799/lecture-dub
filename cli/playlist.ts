@@ -47,7 +47,8 @@ export async function ingestPlaylist(a: Args): Promise<void> {
     if (skip.has(e.id)) continue
     n++
     const existing = byYt.get(e.id)
-    const vs = existing ?? `${prefix}-${String(n).padStart(2, '0')}-${kebab(e.title.split(':').slice(1).join(':') || e.title)}`.slice(0, 80)
+    const name = (e.title.split(':').slice(1).join(':') || e.title).replace(/\(re-?upload\)/i, '')
+    const vs = existing ?? `${prefix}-${String(n).padStart(2, '0')}-${kebab(name)}`.slice(0, 80)
     items.push(vs)
     if (existing) {
       console.log(`= ${vs}`)

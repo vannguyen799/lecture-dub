@@ -20,11 +20,24 @@ export function probeDuration(file: string): number {
   return Number(run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', file]).toString().trim())
 }
 
-/** Re-encode a raw clip to the served format (mono 64k mp3), applying atempo and gain. */
+/** Bump when the served encoding changes; it is part of the clip file name, so new files replace old ones. */
+export const ENCODE_VERSION = 2
+
+/**
+ * Re-encode a raw clip to the served format (mono 64k mp3): atempo, 10 ms fade-in / 40 ms fade-out so clips never start
+ * or stop mid-waveform (audible clicks), and a −1 dBFS limiter so mp3 decoding can't clip.
+ */
 export function encodeClip(raw: string, out: string, tempo: number): void {
   fs.mkdirSync(path.dirname(out), { recursive: true })
-  const filters = tempo !== 1 ? ['-filter:a', `atempo=${tempo}`] : []
-  run('ffmpeg', ['-y', '-v', 'error', '-i', raw, ...filters, '-ac', '1', '-ar', '44100', '-b:a', '64k', out])
+  const chain = [
+    ...(tempo !== 1 ? [`atempo=${tempo}`] : []),
+    'afade=t=in:st=0:d=0.01',
+    'areverse',
+    'afade=t=in:st=0:d=0.04',
+    'areverse',
+    'alimiter=limit=0.89:level=false',
+  ].join(',')
+  run('ffmpeg', ['-y', '-v', 'error', '-i', raw, '-filter:a', chain, '-ac', '1', '-ar', '44100', '-b:a', '64k', out])
 }
 
 export const sha = (s: string, n = 10) => crypto.createHash('sha1').update(s).digest('hex').slice(0, n)
