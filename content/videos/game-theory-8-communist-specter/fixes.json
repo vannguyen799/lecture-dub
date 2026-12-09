@@ -1,0 +1,23 @@
+[
+  ["\\b(?:Bviks|Bullshiks?|Bovix|BVICS|BVIS|BIVs|Blevix|Bulshiks?|Bolshiks?)\\b", "Bolsheviks"],
+  ["\\b(?:bullsheism|bullshism|bchism)\\b", "Bolshevism"],
+  ["\\bFeder Engles\\b|\\bFrederick Engles\\b", "Friedrich Engels"],
+  ["\\bEngles\\b", "Engels"],
+  ["\\b(?:Kar|Carl|K) Marx\\b", "Karl Marx"],
+  ["\\bMarx Marx\\b", "Marx"],
+  ["\\bMark('s)?\\b", "Marx$1"],
+  ["\\bSAR\\b|\\bSar\\b", "Tsar"],
+  ["\\bNicholas Aen\\b", "Nicholas II"],
+  ["\\bChangesh Chai\\b", "Chiang Kai-shek"],
+  ["\\bJanjang\\b", "Zhu Yuanzhang"],
+  ["\\bLavia\\b", "Latvia"],
+  ["\\bRomanoffs\\b", "Romanovs"],
+  ["\\bCongress manifesto\\b", "Communist Manifesto"],
+  ["\\bpolitari(?:at|an)\\b", "proletariat"],
+  ["\\b(?:boujo z|boujo|Boura Z|bourgeo)\\b", "bourgeoisie"],
+  ["\\bolarchy\\b", "oligarchy"],
+  ["\\bfield economy\\b", "feudal economy"],
+  ["\\b18848\\b", "1848"],
+  ["\\ba scop\\b", "a psyop"],
+  ["\\bLen's\\b", "Lenin's"]
+]
