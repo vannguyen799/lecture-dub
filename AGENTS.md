@@ -8,6 +8,7 @@ edited by agents through this repo; dub audio is static files in `public/media/`
 
 - Content is data: change JSON under `content/` and regenerate audio with the CLI; never hand-edit `clips` in voice files.
 - Run `pnpm dub validate` after every content change; it must report 0 errors. Fix warnings unless they are known fillers.
+- Two phases: phase 1 (translate/analyse) never calls TTS; phase 2 (voice) only when the user asks.
 - Paid TTS: `pnpm dub tts` regenerates only changed lines (hash cache in `.cache/tts`). Use `--ids` for targeted runs;
   never `--force` a whole voice without the user's OK.
 - Secrets (`ELEVEN_API_KEY`, cookies) live in `.env` only — never commit them or paste them into content.
@@ -20,10 +21,11 @@ edited by agents through this repo; dub audio is static files in `public/media/`
 | Topic | File |
 |---|---|
 | Content model, folder layout, field meanings | `.claude/docs/content-model.md` |
-| Player architecture (sync, dub engine, prefs) | `.claude/docs/player.md` |
-| Adding a new video end to end | `.claude/skills/dub-new-video/SKILL.md` |
+| Player architecture (sync, dub engine, prefs, playlist, popups) | `.claude/docs/player.md` |
+| Voice-neutral phase-1 data (`say`, `delivery`, speaker, voice brief, lexicon) | `.claude/docs/voice-data.md` |
+| Adding videos / playlists (phase 1 analyse, phase 2 voice) | `.claude/skills/dub-new-video/SKILL.md` |
 | Translation rules (style, length, names, ASR fixes) | `.claude/skills/dub-translate/SKILL.md` |
 | Term glossary cards | `.claude/skills/dub-terms/SKILL.md` |
-| Redrawing on-screen/board content as panel text | `.claude/skills/dub-board/SKILL.md` |
+| Board panel markup (drawn diagram) from on-screen content | `.claude/skills/dub-board/SKILL.md` |
 | Choosing and generating dub voices | `.claude/skills/dub-voice/SKILL.md` |
 | CLI usage | `pnpm dub` (prints help); source in `cli/` |

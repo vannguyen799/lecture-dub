@@ -11,4 +11,12 @@
 - Term cards (`lib/timeline.ts`): every mention in the translation (at clip time) or the original cues opens/extends a
   card (`hold` 12 s, merge 20 s); max 2 visible, newest first.
 - Preferences (language, voice per language, volumes, music, toggles) persist in `localStorage` (`lecture-dub:prefs`).
-- Keys: Space/K play, ←/→ 5 s, F fullscreen, M mute original.
+- Controls bar: icons only; settings (language, voice, volumes, music, toggles, source) and chapters open as popups
+  from the gear / list icons (close on outside click or Esc). Chapter boundaries are ticks on the seek bar.
+- No voice for the language → original audio plays at full volume, settings show "Chưa có"; no translation →
+  the original cue is shown as the main subtitle and a "Chưa dịch" badge appears.
+- Playlist: `bundle.playlist` (first playlist containing the video) → prev/next buttons, episode list under the
+  player, auto-advance on end (`?autoplay=1`, toggle in settings). Pages: `/p/<playlist>/`, `/v/<video>/`.
+- Board panel: `Board.tsx` renders the board markup (`lib/board.ts`); unchanged lines keep their React key so only new
+  lines animate ("write in").
+- Keys: Space/K play, ←/→ 5 s, F fullscreen, M mute original, Esc closes popups.

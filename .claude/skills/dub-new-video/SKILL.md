@@ -1,33 +1,43 @@
 ---
 name: dub-new-video
-description: End-to-end workflow to add a new lecture video to lecture-dub — ingest captions, translate, board text, terms, voice, validate, preview. Use when the user gives a new video link to dub or asks to add a language/voice to an existing video.
+description: End-to-end workflow to add a lecture video (or a whole YouTube playlist) to lecture-dub, in two phases — phase 1 analyse/translate (voice-neutral data), phase 2 generate a voice on request. Use when the user gives a video/playlist to dub, asks to process the next video, or asks for a voice.
 ---
 
-# Add a new video
+# Adding videos — two phases
 
-Work in this order; each step has its own skill with the detailed rules. Ask the user only for real decisions
-(target language, voice budget, self-host or YouTube); decide the rest and list the choices in the final report.
+**Phase 1 (always): analyse & translate.** Produces voice-neutral data from which *any* voice can be generated later.
+**Phase 2 (only when the user asks for a voice):** pick/design a voice and run TTS → `dub-voice`.
+Never spend TTS credits in phase 1.
 
-1. **Ingest** — `pnpm dub ingest <youtube-url> --slug <kebab-slug> --lang vi`
-   - Needs `YTDLP_BIN`, and `YTDLP_COOKIES` when YouTube bot-blocks the server (it does on the dev VPS).
-   - Produces `video.json`, `words.json`, `source.json` and seed `langs/<lang>/segments.json` (text empty).
-   - Read `source.json`, collect recurring ASR errors (names, foreign terms) into `fixes.json` as `[regex, replacement]`,
-     re-run ingest (it only rewrites `source.json` once segments exist). Fix `src` in segments the same way.
-   - Set a Vietnamese `title`/`description` in `video.json` (keep the original title in parentheses).
-2. **Look at the video** — download it (yt-dlp, same cookies) to a scratch dir *outside the repo*, extract frames every
-   ~5–15 s (`ffmpeg -vf fps=1/10`) around board/slide activity. You need them for the board panel and for context.
-3. **Translate** `segments.json` → `dub-translate`. Split/merge segments at the speaker's pauses while translating;
-   keep ids unique and ascending by start. Large videos: fan out by time range to sub-agents with the skill file as
-   brief, then review consistency (names, terms, pronouns) yourself.
-4. **Board panel** `board.json` → `dub-board`.
-5. **Terms** `terms.json` → `dub-terms`.
-6. **Voice** → `dub-voice`: pick/sample, create `voices/<id>.json`, set `lang.json.defaultVoice`, run
-   `pnpm dub tts <slug> <lang> <voiceId>`. Check the summary: many sped-up clips or a max tempo at 1.3 means lines
-   are too long for their slot — shorten those lines and re-run (only changed lines are regenerated).
-7. **Validate** — `pnpm dub validate <slug>` → 0 errors.
-8. **Preview** — `pnpm build`, serve `out/` with a Range-capable server (`npx http-server out -p 3211`), screenshot
-   desktop + phone at moments with board text and term cards, show them to the user. YouTube blocks headless
-   browsers from the VPS: for screenshots use `?video=<local-or-R2-url>` with the downloaded file symlinked into `out/`.
-9. **Self-host (optional)** — upload the original mp4 to R2 and add `{type:"url", url}` as a second source. Presigned
-   URLs expire (≤ 7 days); prefer a public bucket/custom domain URL for anything committed.
-10. Commit content + `public/media` clips (not the video, not `.cache`).
+Process playlists **one video at a time**, in the order the user asked (Game Theory: #9 → #29, then #1–#7), and commit each
+video when its phase 1 passes validation. Ask the user only for real decisions; list minor choices in the report.
+
+## 0. Ingest
+- Playlist: `pnpm dub ingest-playlist <url> --slug <pl> --prefix <pl> [--skip <dupYtId>]` → `content/playlists/<pl>.json`
+  + every video ingested (captions only). Single video: `pnpm dub ingest <url> --slug <slug> --lang vi`.
+- Needs `YTDLP_BIN`, and `YTDLP_COOKIES` when YouTube bot-blocks the server (it does on the dev VPS).
+- The playlist page shows each video's status: *Phụ đề gốc* → *Đã dịch* (phase 1 done) → *Lồng tiếng* (phase 2).
+
+## Phase 1 for one video
+1. `pnpm dub prepare <slug>` — downloads a 480p work copy to `~/dubwork/<slug>/` (outside the repo), makes contact
+   sheets (3×3 frames, one per 10 s, timestamped) and prints wpm + pause stats. Look at **every** sheet: it is how you
+   learn what is on the board/slides and what the speaker does.
+2. **ASR fixes** — read `source.json`; put recurring misrecognitions (names, terms) into `fixes.json`, re-run
+   `pnpm dub ingest <ytId> --slug <slug>` (only rewrites `source.json` once segments exist), fix `src` in segments too.
+3. **Metadata** — `video.json`: Vietnamese `title` with the original in parentheses, 1–2 sentence `description`,
+   `speaker` profile (see `.claude/docs/voice-data.md`). `lang.json`: `voiceBrief`.
+4. **Segments** → `dub-translate`: re-split at real pauses, translate to the syllable budget, add `say` / `delivery`
+   where useful, `lexicon.json` for recurring names. Large videos: split by time range across sub-agents with the skill
+   as brief, then unify names/terms/pronouns yourself.
+5. **Board** `board.json` → `dub-board` (board markup — drawn diagram, not plain lines).
+6. **Terms** `terms.json` → `dub-terms`.
+7. **Chapters** `chapters.json` — 6–12 chapters `{start, title}` at real topic changes (first at 0), short Vietnamese
+   titles (≤ 50 chars).
+8. `pnpm dub validate <slug>` → 0 errors, 0 warnings (fillers excepted).
+9. Preview: `pnpm build`, serve `out/` with a Range-capable server (`npx http-server out -p 3211`), screenshot desktop +
+   phone at moments with board and term cards, show the user. YouTube blocks headless browsers on the VPS → use
+   `?video=/test.mp4` with the work copy symlinked into `out/`.
+10. Commit the video's content, then `pnpm dub clean <slug>`.
+
+## Phase 2 (on request)
+→ `dub-voice`. Works for any finished phase-1 video; several voices per language can coexist.

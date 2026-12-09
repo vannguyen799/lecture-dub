@@ -1,9 +1,14 @@
 ---
 name: dub-voice
-description: Choosing and generating dub voices that sound like a lively speaker (not TV/audiobook), match the original speaker's energy and mouth timing, with ElevenLabs or free providers. Use when picking a voice, creating voices/<id>.json, or running pnpm dub tts.
+description: Phase 2 — choosing and generating dub voices on request (lively speaker, not TV/audiobook, matching the original speaker's energy and mouth timing) with ElevenLabs or free providers, from the voice-neutral phase-1 data. Use when the user asks for a voice for a video/playlist, picking a voice, creating voices/<id>.json, or running pnpm dub tts.
 ---
 
-# Dub voices
+# Dub voices (phase 2 — only on request)
+
+Input is the phase-1 data (`.claude/docs/voice-data.md`): `video.json.speaker`, `lang.json.voiceBrief`, segment timing,
+`say`, `delivery`, `lexicon.json`. Start from the `voiceBrief` — it is the prompt for voice search/design/cloning.
+Before a paid run, tell the user the character count (`python3 -c` over `say ?? text`) and the provider's cost; get an OK
+for anything beyond a few sample lines. Playlists: same voice id across all videos so viewers keep one voice.
 
 A language can have several voices (`langs/<code>/voices/<id>.json`); the viewer picks one, `lang.json.defaultVoice`
 is the default. Clips are generated per segment and placed at the segment start (`lib/fit.ts`), sped up ≤ 1.3×
@@ -39,6 +44,6 @@ if they would run into the next line.
 - Read the summary: `N sped up (max X)`. Max 1.3 = some line overruns → shorten that line (dub-translate).
   Clips far shorter than their slot → the dub finishes while the mouth still moves → write fuller lines.
 - Listen to a few clips (questions, emphasis, names). Mispronounced names: respell phonetically in that line only.
-- Expressiveness with v3/v4: audio tags (`[excited]`, `[curious]`, `[laughs]`) and punctuation (`…`, `—`, `!`, `?`)
-  in the text, matched to what the speaker does on screen.
+- Expressiveness: comes from segment `delivery` cues (mapped to v3/v4 audio tags automatically) and punctuation
+  (`…`, `—`, `!`, `?`). Re-roll flat takes with `--force --ids`.
 - Clips are encoded mono 64 kb/s mp3 into `public/media/…`; old unused files are removed automatically.

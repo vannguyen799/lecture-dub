@@ -34,12 +34,13 @@ The `text` of a segment is **read aloud by TTS** and shown as the main subtitle.
 - Use one form consistently across the video; record it in `terms.json` `matchTarget`.
 - Numbers: write as digits for years/dates ("năm 1848"), words where TTS might misread (ranges "1914–1918" → "1914 đến 1918").
 
-## Optional expressive markup (ElevenLabs v3/v4 only)
-- Audio tags in square brackets are spoken as delivery cues, not words: `[curious]`, `[excited]`, `[laughs]`,
-  `[sighs]`, `[whispers]`, `[sarcastic]`. Use sparingly (≤ 1 per line) where the speaker clearly does it. They are
-  stripped automatically for providers that don't support them. Ellipses `…` and dashes `—` create natural pauses.
+## Voice-neutral extras (see `.claude/docs/voice-data.md`)
+- `say`: only when the spoken form differs from the subtitle (numbers, ranges, abbreviations, tricky names).
+- `delivery`: 0–2 cues from the fixed list where the speaker clearly changes tone (question, irony, joke, emphasis).
+  Never write `[tags]` into `text`; TTS adds them from `delivery` when the provider supports them.
+- Recurring pronunciations → `lexicon.json` instead of repeating `say` on every line.
 
 ## Checklist before TTS
 - No English term left that has a common Vietnamese form (grep the glossary's `original`s).
 - Pronouns consistent, names consistent with `terms.json`.
-- No parentheses or slashes meant for readers only.
+- No parentheses or slashes meant for readers only, no `[tags]` in `text`.
