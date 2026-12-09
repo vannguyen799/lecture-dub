@@ -3,6 +3,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type {
   BoardEntry,
+  Chapter,
+  Playlist,
+  PlaylistContext,
+  VideoStatus,
   LangBundle,
   LangMeta,
   MusicLibrary,
@@ -80,6 +84,7 @@ export function loadLang(slug: string, code: string): LangBundle {
     segments: readJson<Segment[]>(path.join(dir, 'segments.json')),
     board: readJson<BoardEntry[]>(path.join(dir, 'board.json'), []),
     terms: readJson<Term[]>(path.join(dir, 'terms.json'), []),
+    chapters: readJson<Chapter[]>(path.join(dir, 'chapters.json'), []),
     voices,
   }
 }
@@ -95,5 +100,44 @@ export function loadVideo(slug: string): VideoBundle {
     source: readJson<SourceTrack>(path.join(dir, 'source.json')),
     langs: listLangs(slug).map((code) => loadLang(slug, code)),
     music: loadMusic(),
+    playlist: playlistContext(slug),
   }
+}
+
+export const playlistPath = (slug: string) => path.join(CONTENT, 'playlists', `${slug}.json`)
+
+export function listPlaylists(): Playlist[] {
+  const dir = path.join(CONTENT, 'playlists')
+  if (!fs.existsSync(dir)) return []
+  return fs
+    .readdirSync(dir)
+    .filter((f) => f.endsWith('.json'))
+    .map((f) => readJson<Playlist>(path.join(dir, f)))
+    .sort((a, b) => a.title.localeCompare(b.title))
+}
+
+/** Status of a video in its default language (see VideoStatus). */
+export function videoStatus(slug: string): VideoStatus {
+  const video = readJson<VideoMeta>(path.join(videoDir(slug), 'video.json'))
+  if (!listLangs(slug).includes(video.defaultLang)) return 'ingested'
+  const L = loadLang(slug, video.defaultLang)
+  if (L.voices.some((v) => v.clips.length)) return 'voiced'
+  const done = L.segments.length > 0 && L.segments.filter((s) => s.text.trim()).length / L.segments.length > 0.9
+  return done ? 'translated' : 'ingested'
+}
+
+export const videoMeta = (slug: string) => readJson<VideoMeta>(path.join(videoDir(slug), 'video.json'))
+
+export function playlistItems(p: Playlist) {
+  return p.items
+    .filter((s) => fs.existsSync(path.join(videoDir(s), 'video.json')))
+    .map((s) => ({ slug: s, title: readJson<VideoMeta>(path.join(videoDir(s), 'video.json')).title, status: videoStatus(s) }))
+}
+
+/** First playlist containing the video. */
+export function playlistContext(slug: string): PlaylistContext | undefined {
+  const p = listPlaylists().find((x) => x.items.includes(slug))
+  if (!p) return undefined
+  const items = playlistItems(p)
+  return { slug: p.slug, title: p.title, index: items.findIndex((i) => i.slug === slug), items }
 }

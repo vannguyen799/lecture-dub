@@ -3,12 +3,15 @@
  *
  * content/
  *   music.json                                   MusicLibrary
+ *   playlists/<slug>.json                        Playlist      (ordered video slugs)
  *   videos/<slug>/video.json                     VideoMeta
  *   videos/<slug>/source.json                    SourceTrack   (original-language cues)
  *   videos/<slug>/langs/<code>/lang.json         LangMeta
  *   videos/<slug>/langs/<code>/segments.json     Segment[]     (translation, source timing)
  *   videos/<slug>/langs/<code>/board.json        BoardEntry[]  (on-screen text, translated)
  *   videos/<slug>/langs/<code>/terms.json        Term[]        (glossary)
+ *   videos/<slug>/langs/<code>/chapters.json     Chapter[]     (optional)
+ *   videos/<slug>/langs/<code>/lexicon.json      LexiconEntry[] (pronunciation for TTS, optional)
  *   videos/<slug>/langs/<code>/voices/<id>.json  VoiceTrack    (TTS config + placed clips)
  * public/media/<slug>/<code>/<voiceId>/*.mp3     dub clips (served as static files)
  * public/music/*.mp3                             background music
@@ -33,7 +36,61 @@ export interface VideoMeta {
   /** Music track id from content/music.json, overrides the library default. null = none. */
   music?: string | null
   tags?: string[]
+  /** Original speaker — language-neutral input for choosing/designing any dub voice later. */
+  speaker?: SpeakerProfile
 }
+
+export interface SpeakerProfile {
+  name: string
+  gender: 'male' | 'female'
+  /** Apparent age range, e.g. "45-55". */
+  age: string
+  /** Accent / origin of the original speech, e.g. "Chinese-Canadian English". */
+  accent?: string
+  energy: 'low' | 'medium' | 'high'
+  /** Original speaking rate, words per minute (from words.json). */
+  wpm: number
+  /** Free description of delivery: humour, pauses, emphasis habits… */
+  style: string
+}
+
+export interface Chapter {
+  start: number
+  title: string
+}
+
+/** Spoken-form rule applied before TTS (whole-word, case-sensitive). */
+export interface LexiconEntry {
+  match: string
+  say: string
+  note?: string
+}
+
+export interface Playlist {
+  slug: string
+  title: string
+  description?: string
+  /** YouTube playlist id, when imported from one. */
+  youtubeList?: string
+  /** Video slugs in order. */
+  items: string[]
+}
+
+/** Voice-neutral delivery cues. Providers map them (ElevenLabs v3 → audio tags) or ignore them. */
+export type Delivery =
+  | 'curious'
+  | 'questioning'
+  | 'emphatic'
+  | 'excited'
+  | 'serious'
+  | 'calm'
+  | 'ironic'
+  | 'amused'
+  | 'laughing'
+  | 'dramatic'
+  | 'sad'
+  | 'angry'
+  | 'whisper'
 
 export interface Cue {
   id: number
@@ -53,7 +110,13 @@ export interface LangMeta {
   code: string
   /** Native name, e.g. "Tiếng Việt". */
   name: string
+  /** Empty until a voice has been generated (phase 2). */
   defaultVoice: string
+  /**
+   * Target-language voice brief: what a fitting dub voice sounds like (gender, age, timbre, energy, pace, what to avoid).
+   * Used as the prompt when choosing, designing or cloning a voice later.
+   */
+  voiceBrief?: string
   /** Label shown above the board panel, e.g. "CHỮ TRÊN BẢNG". */
   boardLabel?: string
   termsLabel?: string
@@ -66,7 +129,12 @@ export interface Segment {
   end: number
   /** Original text (for reference/editing; display uses source.json cues). */
   src: string
+  /** Display text (subtitle). Also spoken, unless `say` is given. */
   text: string
+  /** Spoken form when it must differ from the display text (numbers, abbreviations, foreign names). */
+  say?: string
+  /** How the line is delivered in the original (0–2 cues). */
+  delivery?: Delivery[]
 }
 
 export interface BoardEntry {
@@ -134,7 +202,24 @@ export interface LangBundle {
   segments: Segment[]
   board: BoardEntry[]
   terms: Term[]
+  chapters: Chapter[]
   voices: VoiceTrack[]
+}
+
+/** ingested = original subtitles only · translated = target text ready (phase 1) · voiced = has a dub voice (phase 2). */
+export type VideoStatus = 'ingested' | 'translated' | 'voiced'
+
+export interface PlaylistItemRef {
+  slug: string
+  title: string
+  status: VideoStatus
+}
+
+export interface PlaylistContext {
+  slug: string
+  title: string
+  index: number
+  items: PlaylistItemRef[]
 }
 
 export interface VideoBundle {
@@ -142,4 +227,5 @@ export interface VideoBundle {
   source: SourceTrack
   langs: LangBundle[]
   music: MusicLibrary
+  playlist?: PlaylistContext
 }
