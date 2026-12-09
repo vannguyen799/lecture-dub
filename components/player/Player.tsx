@@ -42,6 +42,8 @@ const fmt = (t: number) => {
 
 type Popup = 'settings' | 'chapters' | null
 
+const sourceLabel = (s: VideoSourceRef) => (s.type === 'youtube' ? 'YouTube' : s.label || 'Dự phòng')
+
 export default function Player({ bundle }: { bundle: VideoBundle }) {
   const { video, source, langs, music, playlist } = bundle
   const stageRef = useRef<HTMLDivElement>(null)
@@ -51,7 +53,9 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   const musicRef = useRef<HTMLAudioElement | null>(null)
   const popupRef = useRef<HTMLDivElement>(null)
 
-  const [sources, setSources] = useState<VideoSourceRef[]>(video.sources)
+  const usable = (list: VideoSourceRef[]) => list.filter((x) => x.type === 'youtube' || x.url.trim())
+  const [sources, setSources] = useState<VideoSourceRef[]>(() => usable(video.sources))
+  const [sourceNote, setSourceNote] = useState<string | null>(null)
   const [sourceIdx, setSourceIdx] = useState(0)
   const [ready, setReady] = useState(false)
   const [t, setT] = useState(0)
@@ -90,7 +94,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     // ?video=<url> plays a self-hosted file (e.g. an R2 link) instead of the configured source.
     const override = q.get('video')
     if (override) {
-      setSources([{ type: 'url', url: override }, ...video.sources])
+      setSources(usable([{ type: 'url', url: override, label: 'URL' }, ...video.sources]))
       setSourceIdx(0)
     }
     autoplayRef.current = q.get('autoplay') === '1'
@@ -127,9 +131,19 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     const ref = sources[sourceIdx]
     let cancelled = false
     let created: MediaSource | null = null
+    let isReady = false
     setReady(false)
+    // Fail over to the next source when this one errors or never becomes ready.
+    const failover = (why: string) => {
+      if (cancelled || sourceIdx + 1 >= sources.length) return
+      setSourceNote(`${sourceLabel(ref)} lỗi (${why}) — đã chuyển sang ${sourceLabel(sources[sourceIdx + 1])}`)
+      setSourceIdx(sourceIdx + 1)
+    }
+    const timer = window.setTimeout(() => !isReady && failover('không tải được'), 20000)
+    const onError = (code: number) => failover(`mã ${code}`)
     const onReady = () => {
       if (cancelled) return
+      isReady = true
       setReady(true)
       const q = Number(new URLSearchParams(location.search).get('t'))
       if (q > 0) created?.seek(q)
@@ -138,13 +152,14 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     void (async () => {
       created =
         ref.type === 'youtube'
-          ? await createYouTubeSource(host, ref.id, onReady)
-          : createHtmlVideoSource(host, ref.url.startsWith('/') ? BASE + ref.url : ref.url, ref.poster, onReady)
+          ? await createYouTubeSource(host, ref.id, onReady, onError)
+          : createHtmlVideoSource(host, ref.url.startsWith('/') ? BASE + ref.url : ref.url, ref.poster, onReady, onError)
       if (cancelled) created.destroy()
       else mediaRef.current = created
     })()
     return () => {
       cancelled = true
+      window.clearTimeout(timer)
       created?.destroy()
       mediaRef.current = null
       host.innerHTML = ''
@@ -510,10 +525,16 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
               {sources.length > 1 && (
                 <label className={styles.field}>
                   <span>Nguồn video</span>
-                  <select value={sourceIdx} onChange={(e) => setSourceIdx(Number(e.target.value))}>
+                  <select
+                    value={sourceIdx}
+                    onChange={(e) => {
+                      setSourceNote(null)
+                      setSourceIdx(Number(e.target.value))
+                    }}
+                  >
                     {sources.map((s, i) => (
                       <option key={i} value={i}>
-                        {s.type === 'youtube' ? 'YouTube' : 'Tự host'}
+                        {sourceLabel(s)}
                       </option>
                     ))}
                   </select>
@@ -524,8 +545,9 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
         </div>
       </div>
 
-      {(chapter || !translated || !hasVoice) && (
+      {(chapter || !translated || !hasVoice || sourceNote) && (
         <div className={styles.meta}>
+          {sourceNote && <span className={styles.badge}>{sourceNote}</span>}
           {chapter && <span>{chapter.title}</span>}
           {!translated && <span className={styles.badge}>Chưa dịch — đang hiện phụ đề gốc</span>}
           {translated && !hasVoice && <span className={styles.badge}>Chưa lồng tiếng</span>}

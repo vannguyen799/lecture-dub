@@ -56,7 +56,7 @@ export async function ingest(a: Args): Promise<void> {
         slug,
         title: str(a.title) ?? info.title,
         description: info.description?.split('\n')[0],
-        sources: [{ type: 'youtube', id }],
+        sources: [{ type: 'youtube', id }, { type: 'url', url: '', label: 'Backup' }],
         duration: info.duration,
         sourceLang: srcLang,
         defaultLang: lang,

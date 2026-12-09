@@ -41,7 +41,13 @@ function loadYouTubeApi(): Promise<typeof YT> {
   return ytApi
 }
 
-export async function createYouTubeSource(host: HTMLElement, videoId: string, onReady: () => void): Promise<MediaSource> {
+/** onError: the video can't be played here (removed, private, embedding disabled, region/bot block…). */
+export async function createYouTubeSource(
+  host: HTMLElement,
+  videoId: string,
+  onReady: () => void,
+  onError?: (code: number) => void,
+): Promise<MediaSource> {
   const Y = await loadYouTubeApi()
   const mount = document.createElement('div')
   host.appendChild(mount)
@@ -66,6 +72,7 @@ export async function createYouTubeSource(host: HTMLElement, videoId: string, on
           resolve(p)
           onReady()
         },
+        onError: (e) => onError?.(e.data),
       },
     })
   })
@@ -91,7 +98,13 @@ export async function createYouTubeSource(host: HTMLElement, videoId: string, on
 // <video> (self-hosted, e.g. R2)
 // ------------------------------------------------------------------------------------------------
 
-export function createHtmlVideoSource(host: HTMLElement, url: string, poster: string | undefined, onReady: () => void): MediaSource {
+export function createHtmlVideoSource(
+  host: HTMLElement,
+  url: string,
+  poster: string | undefined,
+  onReady: () => void,
+  onError?: (code: number) => void,
+): MediaSource {
   const v = document.createElement('video')
   v.src = url
   if (poster) v.poster = poster
@@ -101,6 +114,7 @@ export function createHtmlVideoSource(host: HTMLElement, url: string, poster: st
   v.style.height = '100%'
   v.style.background = '#000'
   v.addEventListener('loadedmetadata', onReady, { once: true })
+  v.addEventListener('error', () => onError?.(v.error?.code ?? 0), { once: true })
   v.addEventListener('click', () => (v.paused ? v.play() : v.pause()))
   host.appendChild(v)
   return {

@@ -19,8 +19,11 @@
 
 export type VideoSourceRef =
   | { type: 'youtube'; id: string }
-  /** Self-hosted file (e.g. R2 public/presigned URL, or a path under public/). */
-  | { type: 'url'; url: string; poster?: string }
+  /**
+   * Self-hosted / backup file (R2, Drive direct link, path under public/…). An empty `url` is a placeholder to fill in
+   * later and is ignored by the player. The player falls back to the next source when one fails to load.
+   */
+  | { type: 'url'; url: string; poster?: string; label?: string }
 
 export interface VideoMeta {
   slug: string
