@@ -1,6 +1,8 @@
 #!/usr/bin/env tsx
 /** pnpm dub <command> … — content tooling for Claude agents and humans. See AGENTS.md. */
 import { ingest } from './ingest'
+import { ingestPlaylist } from './playlist'
+import { clean, prepare } from './prepare'
 import { tts } from './tts'
 import { loadEnv, parseArgs } from './util'
 import { validate } from './validate'
@@ -8,6 +10,9 @@ import { sample, voices } from './voices'
 
 const HELP = `pnpm dub <command>
   ingest <youtube-url> --slug <slug> [--lang vi] [--src-lang en] [--refetch]
+  ingest-playlist <playlist-url> --slug <slug> [--prefix p] [--skip ytId,ytId] [--delay 15]
+  prepare <slug> [--every 10]        download a work copy + frame contact sheets (phase 1)
+  clean <slug>                       delete the work copy
   tts <slug> <lang> <voiceId> [--ids 1,2,3] [--force] [--concurrency 3]
   validate [slug]
   voices [--search text] [--lang vi]
@@ -19,6 +24,12 @@ async function main() {
   switch (a._[0]) {
     case 'ingest':
       return ingest(a)
+    case 'ingest-playlist':
+      return ingestPlaylist(a)
+    case 'prepare':
+      return prepare(a)
+    case 'clean':
+      return clean(a)
     case 'tts':
       return tts(a)
     case 'validate':

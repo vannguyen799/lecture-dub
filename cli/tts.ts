@@ -6,23 +6,28 @@
  */
 import fs from 'node:fs'
 import path from 'node:path'
-import { loadLang, PUBLIC, readJson, ROOT, videoDir, voicePath, writeJson } from '@/lib/content'
+import { langDir, loadLang, PUBLIC, readJson, ROOT, videoDir, voicePath, writeJson } from '@/lib/content'
 import { placeClips } from '@/lib/fit'
-import type { VideoMeta, VoiceClip, VoiceTrack } from '@/lib/types'
+import type { LexiconEntry, Segment, VideoMeta, VoiceClip, VoiceTrack } from '@/lib/types'
 import { providers } from './providers'
 import { encodeClip, pool, probeDuration, sha, str, type Args } from './util'
 
 const CACHE = path.join(ROOT, '.cache', 'tts')
 
-/** Strip editor-only markup that must not be spoken. v3 audio tags like [curious] are kept for ElevenLabs v3/v4. */
-export function speakable(text: string, voice: VoiceTrack): string {
-  const t = text.replace(/\s+/g, ' ').trim()
-  const tags = voice.provider === 'elevenlabs' && /v3|v4/.test(voice.model ?? 'eleven_v3')
-  return tags ? t : t.replace(/\[[^\]]*\]\s*/g, '')
+const TAG_MODELS = /v3|v4/
+
+/** Spoken text for one segment: `say` ?? `text`, lexicon applied, delivery cues as audio tags where supported. */
+export function speakable(seg: Pick<Segment, 'text' | 'say' | 'delivery'>, voice: VoiceTrack, lexicon: readonly LexiconEntry[] = []): string {
+  let t = (seg.say ?? seg.text).replace(/\s+/g, ' ').trim()
+  for (const e of lexicon) t = t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${e.match.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'gu'), e.say)
+  const tags = voice.provider === 'elevenlabs' && TAG_MODELS.test(voice.model ?? 'eleven_v3')
+  if (!tags) return t.replace(/\[[^\]]*\]\s*/g, '')
+  const cues = (seg.delivery ?? []).slice(0, 2).map((d) => `[${d}]`).join(' ')
+  return cues ? `${cues} ${t}` : t
 }
 
-export const clipHash = (text: string, voice: VoiceTrack, lang: string) =>
-  sha(JSON.stringify([voice.provider, voice.voiceRef, voice.model ?? '', voice.settings ?? {}, lang, speakable(text, voice)]))
+export const clipHash = (seg: Pick<Segment, 'text' | 'say' | 'delivery'>, voice: VoiceTrack, lang: string, lexicon: readonly LexiconEntry[] = []) =>
+  sha(JSON.stringify([voice.provider, voice.voiceRef, voice.model ?? '', voice.settings ?? {}, lang, speakable(seg, voice, lexicon)]))
 
 export async function tts(a: Args): Promise<void> {
   const [, slug, lang, voiceId] = a._
@@ -31,6 +36,7 @@ export async function tts(a: Args): Promise<void> {
   const voice = readJson<VoiceTrack>(vp)
   const video = readJson<VideoMeta>(path.join(videoDir(slug), 'video.json'))
   const { segments } = loadLang(slug, lang)
+  const lexicon = readJson<LexiconEntry[]>(path.join(langDir(slug, lang), 'lexicon.json'), [])
   const only = str(a.ids)?.split(',').map(Number)
   const force = Boolean(a.force)
   const allowed = (id: number) => !only || only.includes(id)
@@ -41,12 +47,12 @@ export async function tts(a: Args): Promise<void> {
   const raw = new Map<number, { hash: string; file: string }>()
   let made = 0
   await pool(todo, Number(str(a.concurrency) ?? 3), async (s) => {
-    const hash = clipHash(s.text, voice, lang)
+    const hash = clipHash(s, voice, lang, lexicon)
     const file = path.join(CACHE, `${hash}.mp3`)
     if (force && allowed(s.id)) fs.rmSync(file, { force: true })
     if (!fs.existsSync(file)) {
       if (!allowed(s.id)) return // not requested this run → keep its previous clip (if any)
-      await synth(speakable(s.text, voice), voice, lang, `${file}.tmp`)
+      await synth(speakable(s, voice, lexicon), voice, lang, `${file}.tmp`)
       fs.renameSync(`${file}.tmp`, file)
       made++
       console.log(`  #${s.id} ${s.text.slice(0, 60)}`)
