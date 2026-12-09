@@ -1,0 +1,3 @@
+# pnpm blocks dependency build scripts unless allowed; esbuild (via tsx/vitest) needs its postinstall.
+allowBuilds:
+  esbuild: true
