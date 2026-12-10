@@ -1,7 +1,7 @@
 {
   "code": "vi",
   "name": "Tiếng Việt",
-  "defaultVoice": "",
+  "defaultVoice": "hai-dang",
   "voiceBrief": "Giọng nam trung niên, khoảng 45–55 tuổi, giọng Bắc chuẩn, ấm và rõ, hơi trầm. Năng lượng cao như một thầy giáo đang say sưa giảng bài trước lớp: nói tự nhiên, gần gũi, nhịp nhanh vừa phải, nhấn mạnh rõ vào từ khóa, có lúc châm biếm nhẹ, có lúc nghiêm giọng khi nói về chiến tranh và cái chết. Hay hỏi lại người nghe (\"được chứ?\", \"đúng không?\"). Tránh giọng đọc bản tin truyền hình, tránh giọng đọc sách nói đều đều hay kịch tính quá mức.",
   "boardLabel": "Trên bảng",
   "termsLabel": "Thuật ngữ"
