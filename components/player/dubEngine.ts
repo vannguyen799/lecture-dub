@@ -26,6 +26,13 @@ const SEEK_COOLDOWN = 2000 // ms
 /** Seconds into a clip below which we start it from the top instead of seeking (seeking at start clicks). */
 const START_SLACK = 0.25
 const RAMP = 0.06 // seconds for a full fade
+/**
+ * The audio element starts a little after the video clock (loading, seeking, decoder latency), so at the clip's nominal
+ * end its tail is still unplayed. Instead of fading it out there we let it finish — within this grace window — and,
+ * when the next line starts, let a clip that has less than TAIL_KEEP left play out rather than cutting it.
+ */
+const TAIL_GRACE = 1.2 // seconds past the nominal end
+const TAIL_KEEP = 0.5 // seconds of remaining audio worth finishing during a switch
 
 export class DubEngine {
   private slots: [Slot, Slot]
@@ -74,14 +81,16 @@ export class DubEngine {
     const active = playing ? activeAt(this.clips, t) : undefined
     const cur = this.slots[this.current]
     if (!active) {
-      cur.target = 0
+      const c = cur.clip
+      const finishing = playing && c && !cur.el.paused && !cur.el.ended && t >= c.t0 && t < c.t0 + c.dur + TAIL_GRACE
+      cur.target = finishing ? 1 : 0
       this.preloadAfter(t)
     } else {
       let slot = cur
       if (cur.clip?.file !== active.file) {
         // switch: fade the old one out on its own slot, start the new one on the other slot
         const other = this.slots[1 - this.current]
-        cur.target = 0
+        cur.target = this.remaining(cur) <= TAIL_KEEP && this.remaining(cur) > 0 ? 1 : 0
         if (other.clip?.file !== active.file) this.load(other, active)
         this.current = 1 - this.current
         slot = other
@@ -98,7 +107,7 @@ export class DubEngine {
       }
       slot.target = 1
       if (slot.el.playbackRate !== rate) slot.el.playbackRate = rate
-      if (slot.el.paused) void slot.el.play().catch(() => {})
+      if (slot.el.paused && !slot.el.ended) void slot.el.play().catch(() => {})
       this.preloadAfter(active.end - 0.01)
     }
 
@@ -109,8 +118,16 @@ export class DubEngine {
         s.env = s.target > s.env ? Math.min(1, s.env + step) : Math.max(0, s.env - step)
         this.applyVolume(s)
       }
+      if (s.el.ended && s.target === 1 && s !== this.slots[this.current]) s.target = 0 // finished tail of a replaced clip
       if (s.env === 0 && s.target === 0 && !s.el.paused) s.el.pause()
     }
+  }
+
+  /** Seconds of audio left in a slot's clip (0 when idle/finished). */
+  private remaining(s: Slot): number {
+    const el = s.el
+    if (!s.clip || el.paused || el.ended || !isFinite(el.duration)) return 0
+    return Math.max(0, el.duration - el.currentTime)
   }
 
   private applyVolume(s: Slot): void {
