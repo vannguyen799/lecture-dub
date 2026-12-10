@@ -174,7 +174,7 @@ export interface VoiceClip {
 export interface VoiceTrack {
   id: string
   name: string
-  provider: 'elevenlabs' | 'edge' | 'piper'
+  provider: 'elevenlabs' | 'edge' | 'piper' | 'vieneu'
   /** Provider-specific voice id. */
   voiceRef: string
   model?: string

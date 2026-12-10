@@ -13,7 +13,7 @@ Everything a TTS provider — or a human voice actor — needs, without committi
 | `lang.json` | `voiceBrief` | One paragraph in the target language: what a fitting dub voice sounds like — gender, age, timbre, energy, pace, warmth, what to avoid (TV/news/audiobook reading). Usable verbatim as a voice-design prompt. |
 
 How providers use it (`cli/tts.ts`): spoken text = `say ?? text`, then `lexicon`; for ElevenLabs v3/v4 the `delivery`
-cues become audio tags (`[curious] …`), other providers ignore them. The clip hash covers all of it, so editing any of
+cues become audio tags (`[curious] …`); VieNeu gets `[cười]` for `laughing` and `[thở dài]` for `sad`; other providers ignore them. The clip hash covers all of it, so editing any of
 these fields regenerates only that line.
 
 Never put `[tags]` or reader-only parentheses into `text`.

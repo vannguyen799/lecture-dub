@@ -1,7 +1,9 @@
+import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import type { VoiceTrack } from '@/lib/types'
+import { ROOT } from '@/lib/content'
 import { run } from '../util'
 
 /** Synthesize one line → raw audio file (mp3/wav) at `out`. */
@@ -62,4 +64,61 @@ const piper: Synth = async (text, voice, _lang, out) => {
   fs.rmSync(wav, { force: true })
 }
 
-export const providers: Record<VoiceTrack['provider'], Synth> = { elevenlabs, edge, piper }
+/**
+ * VieNeu-TTS v3 Turbo (offline, CPU, Apache-2.0). voiceRef = preset voice name (e.g. "Hải Đăng").
+ * One long-lived python worker loads the model once (~30 s) and serves requests one at a time.
+ * Python with `pip install vieneu`: VIENEU_PYTHON (default ~/dubwork/tts/vieneu-venv/bin/python).
+ */
+let worker: { proc: ChildProcessWithoutNullStreams; queue: Promise<unknown>; next: () => Promise<Record<string, unknown>> } | undefined
+
+function startWorker() {
+  const py = process.env.VIENEU_PYTHON ?? path.join(os.homedir(), 'dubwork/tts/vieneu-venv/bin/python')
+  const proc = spawn(py, [path.join(ROOT, 'cli/providers/vieneu_worker.py')], { stdio: ['pipe', 'pipe', 'pipe'] })
+  proc.stderr.on('data', () => {}) // model logs; keep the pipe drained
+  let buf = ''
+  const waiting: ((v: Record<string, unknown>) => void)[] = []
+  const lines: Record<string, unknown>[] = []
+  proc.stdout.on('data', (d: Buffer) => {
+    buf += d.toString()
+    let i
+    while ((i = buf.indexOf('\n')) >= 0) {
+      const l = buf.slice(0, i).trim()
+      buf = buf.slice(i + 1)
+      if (!l.startsWith('{')) continue
+      const msg = JSON.parse(l) as Record<string, unknown>
+      const w = waiting.shift()
+      if (w) w(msg)
+      else lines.push(msg)
+    }
+  })
+  proc.on('exit', (code) => {
+    for (const w of waiting.splice(0)) w({ ok: false, error: `vieneu worker exited (${code})` })
+    worker = undefined
+  })
+  const next = () => (lines.length ? Promise.resolve(lines.shift()!) : new Promise<Record<string, unknown>>((r) => waiting.push(r)))
+  const w = { proc, next, queue: next() as Promise<unknown> } // first line = {ready}
+  return w
+}
+
+const vieneu: Synth = async (text, voice, _lang, out) => {
+  worker ??= startWorker()
+  const w = worker
+  const wav = `${out}.wav`
+  const job = w.queue.then(async () => {
+    w.proc.stdin.write(`${JSON.stringify({ text, voice: voice.voiceRef, out: wav, ...(voice.settings ?? {}) })}\n`)
+    return w.next()
+  })
+  w.queue = job.catch(() => undefined)
+  const res = await job
+  if (!res.ok) throw new Error(`vieneu: ${String(res.error)}`)
+  run('ffmpeg', ['-y', '-v', 'error', '-i', wav, '-b:a', '128k', '-f', 'mp3', out])
+  fs.rmSync(wav, { force: true })
+}
+
+/** Stop long-lived provider workers so the CLI can exit. */
+export function closeProviders(): void {
+  worker?.proc.stdin.end()
+  worker = undefined
+}
+
+export const providers: Record<VoiceTrack['provider'], Synth> = { elevenlabs, edge, piper, vieneu }

@@ -9,7 +9,7 @@ import path from 'node:path'
 import { langDir, loadLang, PUBLIC, readJson, ROOT, videoDir, voicePath, writeJson } from '@/lib/content'
 import { placeClips } from '@/lib/fit'
 import type { LexiconEntry, Segment, VideoMeta, VoiceClip, VoiceTrack } from '@/lib/types'
-import { providers } from './providers'
+import { closeProviders, providers } from './providers'
 import { ENCODE_VERSION, encodeClip, pool, probeDuration, sha, str, type Args } from './util'
 
 const CACHE = path.join(ROOT, '.cache', 'tts')
@@ -20,6 +20,12 @@ const TAG_MODELS = /v3|v4/
 export function speakable(seg: Pick<Segment, 'text' | 'say' | 'delivery'>, voice: VoiceTrack, lexicon: readonly LexiconEntry[] = []): string {
   let t = (seg.say ?? seg.text).replace(/\s+/g, ' ').trim()
   for (const e of lexicon) t = t.replace(new RegExp(`(?<![\\p{L}\\p{N}])${e.match.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'gu'), e.say)
+  if (voice.provider === 'vieneu') {
+    // VieNeu knows only a few non-verbal cues: laugh / sigh.
+    const d = seg.delivery ?? []
+    const cue = d.includes('laughing') ? '[cười] ' : d.includes('sad') ? '[thở dài] ' : ''
+    return cue + t.replace(/\[[^\]]*\]\s*/g, '')
+  }
   const tags = voice.provider === 'elevenlabs' && TAG_MODELS.test(voice.model ?? 'eleven_v3')
   if (!tags) return t.replace(/\[[^\]]*\]\s*/g, '')
   const cues = (seg.delivery ?? []).slice(0, 2).map((d) => `[${d}]`).join(' ')
@@ -58,7 +64,7 @@ export async function tts(a: Args): Promise<void> {
       console.log(`  #${s.id} ${s.text.slice(0, 60)}`)
     }
     raw.set(s.id, { hash, file })
-  })
+  }).finally(closeProviders)
 
   // Keep old clips for segments we didn't (re)generate this run.
   const durations = new Map<number, number>()

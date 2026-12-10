@@ -30,8 +30,8 @@ Phím tắt: `Space`/`K` phát–dừng · `←`/`→` lùi/tới 5 giây · `F`
    chỗ người nói ngắt, dịch theo "ngân sách âm tiết" để khớp thời gian, vẽ lại nội dung trên bảng, viết thuật ngữ,
    chia chương, lập hồ sơ người nói và mô tả giọng lồng phù hợp. Kết quả là **bộ dữ liệu trung lập với giọng đọc** —
    từ đó tạo được bất kỳ giọng nào.
-2. **Đợt 2 — tạo giọng** (khi có yêu cầu): chọn/thiết kế giọng từ mô tả, sinh âm thanh từng câu (ElevenLabs, Edge,
-   Piper…). Chỉ câu nào sửa mới phải sinh lại.
+2. **Đợt 2 — tạo giọng** (khi có yêu cầu): chọn/thiết kế giọng từ mô tả, sinh âm thanh từng câu (miễn phí với VieNeu-TTS chạy
+   offline trên CPU, hoặc ElevenLabs, Edge, Piper…). Chỉ câu nào sửa mới phải sinh lại.
 
 Chi tiết cho agent: [`AGENTS.md`](AGENTS.md) và các skill trong [`.claude/skills/`](.claude/skills).
 

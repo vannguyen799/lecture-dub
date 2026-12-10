@@ -24,7 +24,12 @@ if they would run into the next line.
 - Prefer the strongest model that supports the language: `eleven_v3` (and newer v4 when available) for vi.
   `eleven_multilingual_v2` rejects `language_code: vi`. Voice Design / cloning need extra key permissions; cloning
   someone's real voice needs their consent.
-- Free/cheap: Edge neural voices (`provider: "edge"`, e.g. `vi-VN-NamMinhNeural`; flaky from some IPs, retries built
+- Free default: VieNeu-TTS v3 Turbo (`provider: "vieneu"`, `voiceRef` = preset name, e.g. `"Hải Đăng"` (male, Bắc,
+  natural; fits slots best) or `"Adam bựa"` (livelier, ~8% longer); settings `{"temperature":0.8}`). Offline on CPU,
+  Apache-2.0, ~2–3× slower than realtime here → run `pnpm dub tts` with nohup in the background (cache keeps progress if
+  it dies). Needs `VIENEU_PYTHON` (default `~/dubwork/tts/vieneu-venv/bin/python`, `pip install vieneu`). Delivery:
+  only `laughing` → `[cười]`, `sad` → `[thở dài]`.
+- Other free: Edge neural voices (`provider: "edge"`, e.g. `vi-VN-NamMinhNeural`; flaky from some IPs, retries built
   in; settings like `{"rate":"+8%"}`), Piper offline models (`provider: "piper"`, `voiceRef` = .onnx path). Flatter
   delivery — label them clearly in `name`.
 
