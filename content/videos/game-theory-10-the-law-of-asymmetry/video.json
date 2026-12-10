@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-10-the-law-of-asymmetry",
-  "title": "Game Theory #10:  The Law of Asymmetry",
-  "description": "In this Thursday, March 5, 2026 lecture to his Beijing high school students, Professor Jiang explains that for Iran to triumph asymmetrically the people to become energetic, open, and cohesive.",
+  "title": "Game Theory #10: Quy luật bất đối xứng (The Law of Asymmetry)",
+  "description": "Giáo sư Jiang (Predictive History) trình bày quy luật bất đối xứng: vì sao lợi thế của một đế chế theo thời gian lại thành điểm yếu, và vì sao Iran sẽ thắng Mỹ nếu trở thành một xã hội tràn đầy năng lượng, cởi mở và gắn kết. Bài giảng ngày 5/3/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"t5oisJiorsU"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3216,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 138,
+    "style": "Lively, conversational lecturer: builds the argument in threes on the whiteboard, short punchy sentences, constant check-ins (\"okay?\", \"does that make sense?\", \"guys\"), repeats key terms for emphasis, dry irony and mock-shouting when quoting others, role-plays Iran in first person; turns grave and slow for the closing claim about consciousness."
+  }
 }

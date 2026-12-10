@@ -1,0 +1,17 @@
+[
+  {"match": "Khamenei", "say": "Kha-mê-nây", "note": "Lãnh tụ tối cao Iran"},
+  {"match": "Tehran", "say": "Tê-hê-ran"},
+  {"match": "Azerbaijan", "say": "A-déc-bai-gian", "note": "nước và sắc tộc Azerbaijan"},
+  {"match": "Baloch", "say": "Ba-lốt", "note": "người Baloch, đông nam Iran"},
+  {"match": "Kurd", "say": "Cuốc", "note": "người Kurd"},
+  {"match": "Turchin", "say": "Tơ-chin", "note": "nhà sử học Peter Turchin"},
+  {"match": "Larsen", "say": "La-sần", "note": "nhà báo Jonathan Larsen"},
+  {"match": "Substack", "say": "Sấp-xờ-tác"},
+  {"match": "ChatGPT", "say": "Chát Gi-Pi-Ti"},
+  {"match": "Armageddon", "say": "A-ma-ghê-đôn"},
+  {"match": "Rubio", "say": "Ru-bi-ô", "note": "Ngoại trưởng Marco Rubio"},
+  {"match": "Macedonia", "say": "Ma-xê-đô-ni-a"},
+  {"match": "Aztec", "say": "A-dơ-tếch"},
+  {"match": "Viking", "say": "Vai-king"},
+  {"match": "IS", "say": "I-ét", "note": "nhóm Nhà nước Hồi giáo"}
+]
