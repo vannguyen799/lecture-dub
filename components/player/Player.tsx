@@ -44,6 +44,10 @@ type Popup = 'settings' | 'chapters' | null
 
 const sourceLabel = (s: VideoSourceRef) => (s.type === 'youtube' ? 'YouTube' : s.label || 'Dự phòng')
 
+/** Volume sliders use a cubic curve so the quiet end (original audio under the dub) has fine steps. */
+const sliderToVol = (x: number) => x ** 3
+const volToSlider = (v: number) => Math.cbrt(v)
+
 export default function Player({ bundle }: { bundle: VideoBundle }) {
   const { video, source, langs, music, playlist } = bundle
   const stageRef = useRef<HTMLDivElement>(null)
@@ -474,10 +478,10 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
                     type="range"
                     min={0}
                     max={1}
-                    step={0.05}
-                    value={origVol}
+                    step={0.01}
+                    value={volToSlider(origVol)}
                     disabled={!hasVoice || origMuted}
-                    onChange={(e) => setOrigVolume(Number(e.target.value))}
+                    onChange={(e) => setOrigVolume(sliderToVol(Number(e.target.value)))}
                     aria-label="Âm lượng tiếng gốc"
                   />
                   {hasVoice && (
@@ -502,10 +506,10 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
                     type="range"
                     min={0}
                     max={1}
-                    step={0.05}
-                    value={musicVolume}
+                    step={0.01}
+                    value={volToSlider(musicVolume)}
                     disabled={!musicTrack}
-                    onChange={(e) => setMusicVolume(Number(e.target.value))}
+                    onChange={(e) => setMusicVolume(sliderToVol(Number(e.target.value)))}
                     aria-label="Âm lượng nhạc nền"
                   />
                 </span>
