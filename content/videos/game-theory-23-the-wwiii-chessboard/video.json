@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-23-the-wwiii-chessboard",
-  "title": "Game Theory #23:  The WWIII Chessboard",
-  "description": "In this Thursday, May 7, 2026 lecture to his Beijing high school students, Professor Jiang explains the worldview and strategy of the four major participants of World War III.  ",
+  "title": "Game Theory #23: Bàn cờ Thế chiến thứ ba (The WWIII Chessboard)",
+  "description": "Giáo sư Jiang (Predictive History) phân tích thế giới quan và đại chiến lược của bốn người chơi chính trong Thế chiến thứ ba là Mỹ, Nga, Iran và Israel, qua mô hình bàn cờ vua và những tác phẩm văn học định hình mỗi nền văn hóa. Bài giảng ngày 7/5/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"6aNh6sBpqvQ"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3627,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 130,
+    "style": "Lively, structured lecturer mapping the world onto a chessboard (king, queen, attack vectors, pawns) and running each of four nations through the same template; constant check-ins (\"okay?\", \"does that make sense?\"), lists in threes, short pauses between phrases; reads long literary passages aloud (Milton's Satan, Anna Karenina's monologue) in a slower, dramatic voice, dry irony about Trump and the elites, grave tone on martyrdom and redemption."
+  }
 }
