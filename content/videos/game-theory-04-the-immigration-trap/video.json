@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-04-the-immigration-trap",
-  "title": "Game Theory #4:  The Immigration Trap",
-  "description": "In this Thursday, January 15, 2026 lecture to his Beijing high school students, Professor Jiang uses the example of immigration to illustrate how games are rigged.  ",
+  "title": "Game Theory #4: Cái bẫy nhập cư (The Immigration Trap)",
+  "description": "Giáo sư Jiang (Predictive History) dùng chuyện nhập cư để cho thấy trò chơi đã bị sắp đặt sẵn: vì sao người Đông Á ở Mỹ chăm chỉ theo luật mà vẫn có địa vị thấp, và vì sao nhập cư là một tình cờ của lịch sử, không bền vững. Bài giảng ngày 15/1/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"35HRPLVyF0g"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 2777,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 127,
+    "style": "Blunt, conversational classroom lecturer: walks students through charts and maps (income, PISA, CEOs, dating-site data) with constant check-ins (\"okay?\", \"does that make sense, guys?\"), states provocative game-theory conclusions flatly, uses a casino analogy, mock-voices America lecturing Europe, sketches prehistory on a map, and turns calm and personal when explaining why he left North America for China."
+  }
 }
