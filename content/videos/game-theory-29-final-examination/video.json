@@ -1,11 +1,20 @@
 {
   "slug": "game-theory-29-final-examination",
-  "title": "Game Theory #29:  Final Examination",
-  "description": "In this Thursday, May 28, 2026 lecture Professor Jiang answers your questions.",
+  "title": "Game Theory #29: Bài thi cuối kỳ (Final Examination)",
+  "description": "Bài giảng ngày 28/5/2026: trong buổi học cuối trước khi rời trường, giáo sư Jiang (Predictive History) cảm ơn học sinh và cộng đồng Substack, rồi trả lời câu hỏi về đồng đô la, hội kín, trí tuệ nhân tạo, Israel, Iran, Nga, Trung Quốc và mục đích sống, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"RE2UribEFIo"}
   ],
   "duration": 7179,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 155,
+    "style": "Farewell Q&A, nearly two hours: warm thanks to students, school and Substack members, then reads founding members' and YouTube questions aloud and answers fast and bluntly (\"No.\", \"this is exactly correct\"), constant check-ins (\"okay?\", \"all right\"), dry irony about billionaires, Trump and tech elites, numbered lists (three questions, three things I tell my kids), tender asides about his three children, and a slow, gentle spiritual close on purpose and the monad when his student Vincent asks why we are born."
+  }
 }
