@@ -106,6 +106,7 @@ export class DubEngine {
         const offset = t - active.t0
         this.seek(slot, offset > START_SLACK ? offset : 0)
         slot.env = offset > START_SLACK ? 0 : 1 // a clip starting at its own beginning needs no fade-in
+        this.applyVolume(slot)
       } else {
         const drift = slot.el.currentTime - (t - active.t0)
         if (
