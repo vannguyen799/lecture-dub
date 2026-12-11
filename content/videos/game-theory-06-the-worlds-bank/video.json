@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-06-the-worlds-bank",
-  "title": "Game Theory #6:  The World's Bank",
-  "description": "In this Thursday, January 22, 2026 lecture to his Beijing high school students, Professor Jiang explains how the British empire evolved into an offshore financial system.",
+  "title": "Game Theory #6: Ngân hàng của thế giới (The World's Bank)",
+  "description": "Giáo sư Jiang (Predictive History) giải thích cách Đế quốc Anh, từ Cách mạng Vinh quang và Ngân hàng Anh, biến thành một hệ thống tài chính hải ngoại giúp giới tinh hoa khắp thế giới tẩu tán và rửa tiền, một trò chơi vẫn tiếp diễn đến ngày nay. Bài giảng ngày 22/1/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"CbamEcNuDXo"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 2701,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 139,
+    "style": "Lively, conversational lecturer: opens by provoking his Chinese students about their own choices, then tells a sweeping history from Spain to the British Empire over maps, building lists in threes on the whiteboard; short punchy sentences, constant check-ins (\"okay?\", \"does that make sense?\", \"guys\"), role-plays kings, merchants and Britain in first person with dry humour (\"oops\"); turns blunt and moralising about Hong Kong and money laundering, and calm and reflective when answering a student's question about the meaning of success."
+  }
 }
