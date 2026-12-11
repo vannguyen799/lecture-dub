@@ -1,11 +1,23 @@
 {
   "slug": "game-theory-27-putin-enters-the-chat",
-  "title": "Game Theory #27:  Putin Enters the Chat",
-  "description": "In this Thursday, May 21, 2026 lecture to his Beijing high school students Professor Jiang explains how Putin plans to defeat the American empire.",
+  "title": "Game Theory #27: Putin bước vào cuộc chơi (Putin Enters the Chat)",
+  "description": "Giáo sư Jiang (Predictive History) phân tích chuyến thăm Bắc Kinh của Putin: vì sao quan hệ Nga – Trung mong manh hơn vẻ ngoài, và vì sao đại chiến lược của Putin nhằm phá vị thế đồng tiền dự trữ của đô la Mỹ bằng Triều Tiên, châu Âu, Iran và Nam bán cầu. Bài giảng ngày 21/5/2026, lồng tiếng Việt.",
   "sources": [
-    {"type":"youtube","id":"x83HcLWvHI8"}
+    {
+      "type": "youtube",
+      "id": "x83HcLWvHI8"
+    }
   ],
   "duration": 4373,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 135,
+    "style": "Lively, conversational lecturer: walks through news photos and charts, then builds the history of the dollar from Bretton Woods to the petrodollar on the whiteboard with numbered lists; constant check-ins (\"okay?\", \"does that make sense, guys?\"), dry irony and mock first-person voices for Putin, the Americans and the Global South; turns serious on debt and war, and ends answering student questions calmly."
+  }
 }
