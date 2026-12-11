@@ -1,5 +1,8 @@
 {
   "code": "vi",
   "name": "Tiếng Việt",
-  "defaultVoice": ""
+  "defaultVoice": "",
+  "voiceBrief": "Giọng nam trung niên, khoảng 45–55 tuổi, giọng Bắc chuẩn, ấm và rõ, hơi trầm. Năng lượng cao như một thầy giáo đang say sưa giảng bài trước lớp: nói tự nhiên, gần gũi, nhịp nhanh vừa phải, nhấn mạnh rõ vào từ khóa và những phép liệt kê \"thứ nhất, thứ hai, thứ ba\", có lúc châm biếm nhẹ hay giả giọng người khác, có lúc nghiêm giọng và chậm lại khi nói về sự sụp đổ của xã hội và tương lai của các quốc gia. Hay hỏi lại người nghe (\"được chứ?\", \"các bạn hiểu chứ?\"). Tránh giọng đọc bản tin truyền hình, tránh giọng đọc sách nói đều đều hay kịch tính quá mức.",
+  "boardLabel": "Trên bảng",
+  "termsLabel": "Thuật ngữ"
 }

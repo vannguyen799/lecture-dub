@@ -1,0 +1,18 @@
+[
+  {"match": "Elon Musk", "say": "I-lân Mắc"},
+  {"match": "Brad Pitt", "say": "Brét Pít", "note": "nam diễn viên Hollywood"},
+  {"match": "Donald Trump", "say": "Đô-nần Tram"},
+  {"match": "Venezuela", "say": "Vê-nê-du-ê-la"},
+  {"match": "New York", "say": "Niu Oóc"},
+  {"match": "Nash", "say": "Nát", "note": "cân bằng Nash, theo tên John Nash"},
+  {"match": "incel", "say": "in-xen"},
+  {"match": "Netflix", "say": "Nét-phlích"},
+  {"match": "Instagram", "say": "In-xta-gram"},
+  {"match": "YouTube", "say": "Diu-túp"},
+  {"match": "Google", "say": "Gu-gồ"},
+  {"match": "GDP", "say": "Gi-Đi-Pi"},
+  {"match": "Samsung", "say": "Xam-xung"},
+  {"match": "Angola", "say": "Ăng-gô-la"},
+  {"match": "Ukraine", "say": "U-crai-na"},
+  {"match": "Satan", "say": "Xa-tan"}
+]
