@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-16-pax-judaica-rising",
-  "title": "Game Theory #16:  Pax Judaica Rising",
-  "description": "In this Thursday, March 26, 2026 lecture to his Beijing high school students, Professor Jiang explains that Israel has the most to benefit from the war between the United States and Iran.",
+  "title": "Game Theory #16: Pax Judaica trỗi dậy (Pax Judaica Rising)",
+  "description": "Giáo sư Jiang (Predictive History) lý giải vì sao Mỹ đang thua cuộc chiến với Iran và vì sao Israel mới là bên hưởng lợi nhiều nhất: Israel đang chứng minh với giới tinh hoa toàn cầu rằng mình đủ sức thay Mỹ làm đế chế ở Trung Đông, mở ra một Pax Judaica. Bài giảng ngày 26/3/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"mk4vcHtawSo"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3978,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 135,
+    "style": "Lively, conversational lecturer: opens by playing clips of US officials and mocking them with dry irony, builds the argument in threes on the whiteboard, short punchy sentences, constant check-ins (\"okay?\", \"all right?\", \"guys\"), runs a venture-capitalist thought experiment, speaks in the voice of Israel and Iran in first person and mock-shouts their lines; answers students' questions firmly at the end (\"let's be clear about language\")."
+  }
 }
