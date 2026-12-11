@@ -1,0 +1,18 @@
+[
+  {"match": "Fukuyama", "say": "Phu-cu-gia-ma", "note": "Francis Fukuyama"},
+  {"match": "Americana", "say": "A-mê-ri-ca-na", "note": "Pax Americana"},
+  {"match": "Judaica", "say": "Giu-đai-ca", "note": "Pax Judaica"},
+  {"match": "Pax", "say": "Pắc"},
+  {"match": "Hormuz", "say": "Hoóc-mút"},
+  {"match": "CIA", "say": "Xi-ai-ây"},
+  {"match": "GCC", "say": "Gi-xi-xi", "note": "Hội đồng Hợp tác vùng Vịnh"},
+  {"match": "SUV", "say": "ét-iu-vi"},
+  {"match": "COVID", "say": "Cô-vít"},
+  {"match": "Levant", "say": "Lơ-văng"},
+  {"match": "Bitcoin", "say": "Bít-coi"},
+  {"match": "Netflix", "say": "Nét-phlích"},
+  {"match": "Facebook", "say": "Phây-búc"},
+  {"match": "Twitter", "say": "Tuýt-tơ"},
+  {"match": "Silicon", "say": "Si-li-côn"},
+  {"match": "Nobel", "say": "Nô-ben"}
+]
