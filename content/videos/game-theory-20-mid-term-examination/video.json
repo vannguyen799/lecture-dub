@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-20-mid-term-examination",
-  "title": "Game Theory #20:  Mid-Term Examination",
-  "description": "Professor Jiang answers your questions!",
+  "title": "Game Theory #20: Bài thi giữa kỳ (Mid-Term Examination)",
+  "description": "Giáo sư Jiang (Predictive History) nhận định lệnh ngừng bắn hai tuần giữa Mỹ và Iran chỉ là màn kịch, rồi trả lời câu hỏi của khán giả và học sinh về thuyết mạt thế, hội kín, Trung Quốc, Trump, nội chiến Mỹ và tương lai của đồng đô la, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"ue8y5e3HnHE"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 4986,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 144,
+    "style": "Q&A session: reads audience questions off the screen and answers briskly and bluntly (\"No.\", \"hell no\"), constant check-ins (\"okay?\", \"all right\"), dry irony about Trump and elites, everyday analogies (bargaining in a shop, reading a river, fighting a robot), a warm personal aside about his three kids; patient and plainer when his own students ask questions at the end."
+  }
 }
