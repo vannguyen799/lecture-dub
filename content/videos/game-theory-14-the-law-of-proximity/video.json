@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-14-the-law-of-proximity",
-  "title": "Game Theory #14:  The Law of Proximity",
-  "description": "In this Thursday, March 19, 2026 lecture to his Beijing high school students, Professor Jiang explains how internal conflicts determine foreign wars.",
+  "title": "Game Theory #14: Quy luật cận kề (The Law of Proximity)",
+  "description": "Giáo sư Jiang (Predictive History) trình bày quy luật cận kề: xung đột nội bộ bên trong Mỹ, Israel và Iran mới là thứ quyết định cách các nước này tiến hành cuộc chiến bên ngoài, và lý giải vì sao các nhà lãnh đạo liên tục bị ám sát. Bài giảng ngày 19/3/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"nOQqGy4boBY"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3025,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 137,
+    "style": "Lively, conversational lecturer: opens with war news and maps, frames the lesson as three big questions and a named law, explains with everyday analogies (street gangs, family and school games), constant check-ins (\"okay?\", \"all right?\"), dry irony when voicing financiers or zealots, retells Bible stories with narrative pacing, takes student questions and ends calm and reflective about meaning and suffering."
+  }
 }
