@@ -1,0 +1,11 @@
+[
+  {"match": "Yale", "say": "Dên", "note": "Đại học Yale"},
+  {"match": "Ivy League", "say": "Ai-vi Lích"},
+  {"match": "SAT", "say": "Ét-ây-ti", "note": "kỳ thi SAT"},
+  {"match": "seminar", "say": "xê-mi-na"},
+  {"match": "Wharton", "say": "Hoóc-tơn"},
+  {"match": "Cornell", "say": "Coóc-nen"},
+  {"match": "Brown", "say": "Bờ-rao", "note": "Đại học Brown"},
+  {"match": "Dartmouth", "say": "Đát-mớt"},
+  {"match": "Moon Coffee", "say": "Mun Cóp-phi", "note": "quán cà phê trong trường"}
+]

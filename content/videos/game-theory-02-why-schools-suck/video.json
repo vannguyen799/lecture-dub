@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-02-why-schools-suck",
-  "title": "Game Theory #2:  Why Schools Suck",
-  "description": "In this Thursday, January 8, 2026 lecture to his Beijing high school students, Professor Jiang uses game theory to explore the limitations of schools.",
+  "title": "Game Theory #2: Vì sao trường học tệ hại (Why Schools Suck)",
+  "description": "Giáo sư Jiang (Predictive History) dùng lý thuyết trò chơi để phân tích vì sao phần lớn trường học thất bại trong sứ mệnh của mình, từ câu chuyện bị đuổi việc sau khi lập chương trình du học ở Thâm Quyến đến lợi ích của phụ huynh, giáo viên và người quản lý. Bài giảng ngày 8/1/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"kS-muAuq62E"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 2945,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 145,
+    "style": "Lively, conversational lecturer: tells his own story of building and losing a study-abroad program, then lists the players and their real motives on the whiteboard; short punchy sentences, constant check-ins (\"okay?\", \"right?\", \"does that make sense?\", \"guys\"), blunt humour and mock voices of parents, teachers and administrators, self-deprecating irony about being fired; answers students' questions mid-lecture and turns calm and reflective at the close."
+  }
 }
