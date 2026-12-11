@@ -1,11 +1,20 @@
 {
   "slug": "game-theory-28-predictive-history",
-  "title": "Game Theory #28:  Predictive History",
-  "description": "In this talk to his Beijing high school students, Professor Jiang reviews all the important ideas from this semester.",
+  "title": "Game Theory #28: Lịch sử dự báo (Predictive History)",
+  "description": "Giáo sư Jiang (Predictive History) ôn lại toàn bộ học kỳ và gộp tất cả thành một khung lý thuyết: ba lời giải thích cho việc Mỹ tấn công Iran, vai trò của huyền học, hội kín và Kabbalah, rồi cuộc nội chiến giữa vị thần tiền bạc và Thượng đế AI. Bài giảng ôn tập trước kỳ thi cuối kỳ, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"dja6dkCfngE"}
   ],
   "duration": 4533,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 139,
+    "style": "Lively, conversational lecturer giving an end-of-semester synthesis: numbers his points (three reasons, seven hermetic principles, three things secret societies achieve), retells Bible stories (Adam and Eve, King David) with deadpan humour and role-play, uses homely analogies (a 12-course dinner, building a house for a million dollars), constant check-ins (\"okay?\", \"does that make sense?\"), answers students' questions patiently but bluntly; turns grave when describing the occult, war and the coming AI god."
+  }
 }
