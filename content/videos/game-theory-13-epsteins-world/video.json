@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-13-epsteins-world",
-  "title": "Game Theory #13:  Epstein's World",
-  "description": "In this Tuesday, March 17, 2026 lecture to his Beijing high school students, Professor Jiang explains how the world really works, and why there can be no peace between the United States and Iran.",
+  "title": "Game Theory #13: Thế giới của Epstein (Epstein's World)",
+  "description": "Giáo sư Jiang (Predictive History) dùng ngụ ngôn hang động của Plato để giải thích thế giới thực sự vận hành ra sao: Đế chế Mỹ, trật tự tài chính toàn cầu và mạng lưới tinh hoa mà hồ sơ Epstein phơi bày, và vì sao không thể có hòa bình giữa Mỹ và Iran. Bài giảng ngày 17/3/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"aQSDSqdlFxk"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3000,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 144,
+    "style": "Lively, conversational lecturer: tells Plato's cave as a story, then builds a layered diagram of the world system on the whiteboard; short punchy sentences, constant check-ins (\"okay?\", \"right?\", \"guys\"), dry irony and mock voices when quoting the powerful; reads Epstein emails and FBI notes aloud with students, turning grave when he says there can be no peace."
+  }
 }
