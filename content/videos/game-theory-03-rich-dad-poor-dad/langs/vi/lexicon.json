@@ -1,0 +1,21 @@
+[
+  {"match": "K. Anders Ericsson", "say": "Ca An-đơ-xơ Ê-rích-xơn", "note": "nhà tâm lý học Thụy Điển"},
+  {"match": "Anders Ericsson", "say": "An-đơ-xơ Ê-rích-xơn"},
+  {"match": "Walter Mischel", "say": "Oan-tơ Mi-sên", "note": "tác giả thí nghiệm kẹo dẻo"},
+  {"match": "Carol Dweck", "say": "Ca-rồn Đuếch", "note": "tác giả sách Mindset"},
+  {"match": "Mindset", "say": "Mai-xét"},
+  {"match": "Dunning", "say": "Đan-ninh", "note": "hiệu ứng Dunning-Kruger"},
+  {"match": "Kruger", "say": "Cru-gơ"},
+  {"match": "IQ", "say": "Ai-kiu"},
+  {"match": "Stanford", "say": "Xtan-phợt"},
+  {"match": "Columbia", "say": "Cô-lum-bi-a"},
+  {"match": "Toronto", "say": "Tô-rôn-tô"},
+  {"match": "Canada", "say": "Ca-na-đa"},
+  {"match": "Yale", "say": "Dên", "note": "Đại học Yale"},
+  {"match": "Donald Trump", "say": "Đô-nần Tram"},
+  {"match": "McDonald's", "say": "Mắc-Đô-nan"},
+  {"match": "Muhammad", "say": "Mô-ha-mét"},
+  {"match": "Julius Caesar", "say": "Giu-li-út Xê-da"},
+  {"match": "Alan", "say": "A-lần", "note": "học sinh trong lớp"},
+  {"match": "piano", "say": "pi-a-nô"}
+]
