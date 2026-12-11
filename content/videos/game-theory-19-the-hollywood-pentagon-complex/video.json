@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-19-the-hollywood-pentagon-complex",
-  "title": "Game Theory #19:  The Hollywood-Pentagon Complex",
-  "description": "In this Tuesday, April 7, 2026 lecture to his Beijing high school students, Professor Jiang explains why the Americans invest so much into the myth of \"no man left behind.\"  ",
+  "title": "Game Theory #19: Tổ hợp Hollywood – Lầu Năm Góc (The Hollywood-Pentagon Complex)",
+  "description": "Giáo sư Jiang (Predictive History) giải thích vì sao người Mỹ đầu tư nhiều đến thế vào huyền thoại \"không bỏ lại ai phía sau\": qua vụ giải cứu phi công F-15 ở Iran, ông cho rằng quân đội Mỹ đang đánh trận vì hình ảnh kiểu Hollywood thay vì chiến lược. Bài giảng ngày 7/4/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"0HYET47Cc-E"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3266,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 147,
+    "style": "Lively, conversational lecturer: opens grave and urgent about the point of no return in the war, then turns sceptical detective, picking apart the official F-15 rescue story with dry irony and mock dialogue (Trump and his generals), has students read a tweet summary, Lincoln's letter and a research paper aloud, lists his frameworks in threes (economics, organization, logistics), constant check-ins (\"okay?\", \"does that make sense?\", \"guys\"), answers students' questions firmly and ends upbeat announcing a reversed midterm exam."
+  }
 }
