@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-22-twilight-of-the-nation-state",
-  "title": "Game Theory #22:  Twilight of the Nation-State",
-  "description": "In this Tuesday, April 28, 2026 lecture to his Beijing high school students, Professor Jiang explains that 21st century warfare is about turning the civilian population against the state.",
+  "title": "Game Theory #22: Hoàng hôn của quốc gia dân tộc (Twilight of the Nation-State)",
+  "description": "Giáo sư Jiang (Predictive History) giải thích rằng chiến tranh thế kỷ 21 không còn nhằm tiêu diệt binh lính hay thường dân, mà nhằm khiến chính người dân quay lưng chống lại nhà nước, và cuộc chiến Mỹ – Iran là ví dụ đầu tiên. Bài giảng ngày 28/4/2026 cho học sinh trung học ở Bắc Kinh, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"txgPfnXgzcE"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3355,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 139,
+    "style": "Lively, conversational lecturer: traces the history of the nation-state through Rousseau, Kant, Fichte, Bismarck and Mussolini while students read passages aloud, short punchy sentences, constant check-ins (\"okay?\", \"does that make sense?\", \"guys\"), plays the American strategist in first person (\"I will destroy your economy\"), dry irony about protest signs and weather-warfare rumours; turns grave when describing culling and martyrdom, and answers a student's question firmly at the end."
+  }
 }
