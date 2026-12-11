@@ -1,11 +1,20 @@
 {
   "slug": "game-theory-26-the-holy-empire-of-ai",
-  "title": "Game Theory #26:  The Holy Empire of AI",
-  "description": "In this Tuesday, May 19, 2026 lecture to his Beijing high school students, Professor Jiang explains the connections between the Freemasons and the AI surveillance state.  ",
+  "title": "Game Theory #26: Đế chế thần thánh của AI (The Holy Empire of AI)",
+  "description": "Giáo sư Jiang (Predictive History) giải mã thuyết âm mưu về Hiệp sĩ dòng Đền và Hội Tam Điểm, đọc Albert Pike, Brzezinski và Peter Thiel để cho thấy vì sao giới tinh hoa khao khát quyền lực đang dựng nên một nhà nước giám sát bằng AI. Bài giảng ngày 19/5/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"RG1clZlrfOo"}
   ],
   "duration": 4047,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 143,
+    "style": "Lively, conversational lecturer: lays out a popular conspiracy theory deadpan, then reframes it as 'metaphorical but truthful' with numbered lists on the whiteboard; has a student read long passages from Albert Pike, Brzezinski, an Ellison biography and Peter Thiel aloud, stopping to paraphrase them in mock first person; constant check-ins (\"okay?\", \"does that make sense, guys?\"), dry irony and mock-shouting when voicing Thiel, ends by answering student questions calmly."
+  }
 }
