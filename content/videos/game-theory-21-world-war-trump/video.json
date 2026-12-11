@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-21-world-war-trump",
-  "title": "Game Theory #21:  World War Trump",
-  "description": "In this Tuesday, April 21, 2026 lecture to his Beijing high school students, Professor Jiang explains America's national security strategy, and why this war in Iran cannot end.",
+  "title": "Game Theory #21: Thế chiến Trump (World War Trump)",
+  "description": "Giáo sư Jiang (Predictive History) đọc cùng học sinh Chiến lược Quốc phòng Quốc gia 2026 của Mỹ để giải thích vì sao cuộc chiến ở Iran sẽ không kết thúc: Mỹ muốn một thế giới chìm trong xung đột để kiểm soát các điểm nghẽn thương mại và buộc Trung Quốc phục tùng. Bài giảng ngày 21/4/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"Ts-AA6LQf6I"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3527,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 146,
+    "style": "Lively, conversational lecturer: opens with news clips of Hegseth, Rick Scott, Leavitt and Trump and mocks their double standards, has students read the 2026 National Defense Strategy aloud and stops to decode each passage, walks through maps of choke points, short punchy sentences, constant check-ins (\"okay?\", \"does that make sense?\", \"guys\"), voices America in first person (\"we're the boss\"), dry irony throughout; answers students' questions calmly at the end."
+  }
 }
