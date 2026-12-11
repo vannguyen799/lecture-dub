@@ -15,6 +15,7 @@ import type { VoiceClip } from '@/lib/types'
 interface Slot {
   el: HTMLAudioElement
   clip: VoiceClip | null
+  pendingSeek: number | null
   /** Envelope 0..1 applied on top of volume×gain. */
   env: number
   /** Where the envelope is heading; the slot is paused once it reaches 0. */
@@ -47,7 +48,7 @@ export class DubEngine {
     const mk = (): Slot => {
       const el = new Audio()
       el.preload = 'auto'
-      return { el, clip: null, env: 0, target: 0 }
+      return { el, clip: null, pendingSeek: null, env: 0, target: 0 }
     }
     this.slots = [mk(), mk()]
   }
@@ -68,6 +69,7 @@ export class DubEngine {
     for (const s of this.slots) {
       s.target = 0
       s.env = 0
+      s.pendingSeek = null
       s.el.pause()
     }
   }
@@ -77,6 +79,13 @@ export class DubEngine {
     const nowMs = performance.now()
     const dt = this.lastTick ? Math.min(0.1, (nowMs - this.lastTick) / 1000) : 0.016
     this.lastTick = nowMs
+
+    for (const s of this.slots) {
+      if (s.pendingSeek !== null && s.el.readyState >= HTMLMediaElement.HAVE_METADATA) {
+        s.el.currentTime = s.pendingSeek
+        s.pendingSeek = null
+      }
+    }
 
     const active = playing ? activeAt(this.clips, t) : undefined
     const cur = this.slots[this.current]
@@ -95,13 +104,18 @@ export class DubEngine {
         this.current = 1 - this.current
         slot = other
         const offset = t - active.t0
-        slot.el.currentTime = offset > START_SLACK ? offset : 0
+        this.seek(slot, offset > START_SLACK ? offset : 0)
         slot.env = offset > START_SLACK ? 0 : 1 // a clip starting at its own beginning needs no fade-in
       } else {
         const drift = slot.el.currentTime - (t - active.t0)
-        if (Math.abs(drift) > SEEK_DRIFT && nowMs - this.lastSeek > SEEK_COOLDOWN && !slot.el.seeking) {
+        if (
+          Math.abs(drift) > SEEK_DRIFT &&
+          nowMs - this.lastSeek > SEEK_COOLDOWN &&
+          !slot.el.seeking &&
+          slot.el.readyState >= HTMLMediaElement.HAVE_METADATA
+        ) {
           this.lastSeek = nowMs
-          slot.el.currentTime = Math.max(0, t - active.t0)
+          this.seek(slot, Math.max(0, t - active.t0))
           slot.env = 0
         }
       }
@@ -134,8 +148,18 @@ export class DubEngine {
     s.el.volume = Math.max(0, Math.min(1, this.volume * this.gain * s.env))
   }
 
+  private seek(slot: Slot, time: number): void {
+    if (slot.el.readyState >= HTMLMediaElement.HAVE_METADATA) {
+      slot.el.currentTime = time
+      slot.pendingSeek = null
+    } else {
+      slot.pendingSeek = time
+    }
+  }
+
   private load(slot: Slot, clip: VoiceClip): void {
     slot.clip = clip
+    slot.pendingSeek = null
     slot.el.src = this.basePath + clip.file
     slot.env = 0
     slot.target = 0
