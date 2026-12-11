@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-05-the-world-game",
-  "title": "Game Theory #5:  The World Game",
-  "description": "In this Tuesday, January 20, 2026 lecture to his Beijing high school students, Professor Jiang uses game theory to explain how states rise and fall.",
+  "title": "Game Theory #5: Trò chơi Thế giới (The World Game)",
+  "description": "Giáo sư Jiang dùng lý thuyết trò chơi để giải thích vì sao các quốc gia trỗi dậy rồi suy tàn: những dân tộc nghèo ở vùng rìa nhưng tràn đầy năng lượng, cởi mở và gắn kết thường chinh phục các đế chế giàu có đã trở nên khép kín, tham nhũng và chia rẽ. Bài giảng ngày 20/1/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"ybufqRY77PQ"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 3436,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 146,
+    "style": "Lively, conversational lecturer: tours history on the map (Warring States China, Greek city states, Aztecs, Sumer), then builds the rise-and-decline game step by step with short keywords on the whiteboard; constant check-ins (\"okay?\", \"does that make sense?\", \"guys\"), classroom and teacher-workshop anecdotes, mock voices when speaking as America, and patient answers to halting student questions at the end."
+  }
 }
