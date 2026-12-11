@@ -1,11 +1,20 @@
 {
   "slug": "game-theory-24-the-ai-apocalypse",
-  "title": "Game Theory #24:  The AI Apocalypse",
-  "description": "In this Tuesday, May 12, 2026 lecture to his Beijing high school students, Professor Jiang explains why AI will end humanity.  ",
+  "title": "Game Theory #24: Ngày tận thế AI (The AI Apocalypse)",
+  "description": "Giáo sư Jiang (Predictive History) đọc email góp ý của người thầy David Bromwich, rồi mở đầu chủ đề trí tuệ nhân tạo: AI thực chất là gì, vì sao giới đứng đầu AI muốn tạo ra Thượng đế và vì sao điều đó sẽ hủy diệt thế giới. Bài giảng ngày 12/5/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"8nsxuB3Vsts"}
   ],
   "duration": 3850,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 137,
+    "style": "Lively, conversational lecturer: opens humbly by reading and answering a mentor's critical email, then explains machine learning step by step on the whiteboard; mock-shouts the 'fancy names' (neural network, deep learning, AI) with heavy irony, plays out absurd thought experiments deadpan, has a student read book passages aloud, constant check-ins (\"okay?\", \"does that make sense, guys?\"); turns grave when describing the occult and apocalyptic aims he attributes to AI leaders."
+  }
 }
