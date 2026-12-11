@@ -1,0 +1,8 @@
+[
+  ["\\s*>>\\s*", " "],
+  ["\\bthe second of war Peter Hoekstra\\b", "the Secretary of War Pete Hegseth"],
+  ["\\bPeter Hoekstra\\b", "Pete Hegseth"],
+  ["\\bthe peace pizza index\\b", "the Pentagon pizza index"],
+  ["\\bin order to elevate the strain\\b", "in order to alleviate the strain"],
+  ["\\bHe's thinking over Venezuela\\b", "He's taken over Venezuela"]
+]
