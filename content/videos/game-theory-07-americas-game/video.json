@@ -1,12 +1,21 @@
 {
   "slug": "game-theory-07-americas-game",
-  "title": "Game Theory #7:  America's Game",
-  "description": "In this Tuesday, January 27, 2026 lecture to his Beijing high school students, Professor Jiang explains why America is more of a nation-game than it is a nation-state.",
+  "title": "Game Theory #7: Trò chơi của nước Mỹ (America's Game)",
+  "description": "Giáo sư Jiang (Predictive History) giải thích vì sao nước Mỹ là một \"quốc gia trò chơi\" hơn là một quốc gia dân tộc: từ Locke, Rousseau và Hiến pháp Mỹ đến Bretton Woods, đô la dầu mỏ và thứ bậc giá cả toàn cầu. Bài giảng thứ Ba, ngày 27/1/2026, lồng tiếng Việt.",
   "sources": [
     {"type":"youtube","id":"ijnkCt1QK6k"},
     {"type":"url","url":"","label":"Backup"}
   ],
   "duration": 2911,
   "sourceLang": "en",
-  "defaultLang": "vi"
+  "defaultLang": "vi",
+  "speaker": {
+    "name": "Jiang Xueqin",
+    "gender": "male",
+    "age": "45-55",
+    "accent": "Chinese-Canadian English",
+    "energy": "high",
+    "wpm": 139,
+    "style": "Lively, conversational lecturer sweeping through history in numbered threes (three strengths, three limits, three rules of the game), short punchy sentences and constant check-ins (\"okay?\", \"does that make sense?\", \"guys\"); dry irony and mock voices when quoting Nixon, the IMF or Americans (\"screw you\"), personal anecdotes about Canada and China, matter-of-fact and calm when answering a student's question at the end."
+  }
 }
