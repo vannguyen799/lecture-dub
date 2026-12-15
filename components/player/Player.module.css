@@ -4,27 +4,35 @@
   gap: 8px;
 }
 
-/* Stage: video + side panel on top, subtitle band + controls below. */
+/* Stage: video + side panel on top, subtitle band below. The controls bar floats over the bottom of the video
+   (same grid area) and fades out while playing, like a normal video player. */
 .stage {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 340px;
   grid-template-areas:
     'video side'
-    'subs subs'
-    'controls controls';
+    'subs subs';
   background: #0d0f12;
   border-radius: 8px;
   overflow: visible;
 }
 .stage.noSide {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: 'video' 'subs' 'controls';
+  grid-template-areas: 'video' 'subs';
 }
-.stage:fullscreen {
+/* .full = fullscreen, native (Fullscreen API) or .pageFull (fills the window: iPhone has no element fullscreen). */
+.stage.full {
   border-radius: 0;
   height: 100vh;
-  grid-template-rows: minmax(0, 1fr) auto auto;
+  height: 100dvh;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.stage.pageFull {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .video {
@@ -36,9 +44,20 @@
   border-radius: 8px 0 0 0;
   overflow: hidden;
 }
-.stage:fullscreen .video {
+.stage.full .video {
   aspect-ratio: auto;
   height: 100%;
+  border-radius: 0;
+}
+.tap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.stage.idle .tap {
+  cursor: none;
 }
 .host,
 .host > :global(iframe),
@@ -49,6 +68,29 @@
   width: 100%;
   height: 100%;
   border: 0;
+}
+/* Shown when the browser blocked the dub until a tap (iOS); the tap itself unlocks the sound. */
+.unlock {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  z-index: 5;
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(20, 22, 26, 0.88);
+  color: #fff;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.hint {
+  color: #8a8a8a;
+  font-size: 11.5px;
+  line-height: 1.4;
 }
 .loading {
   position: absolute;
@@ -72,7 +114,7 @@
   min-height: 0;
   border-radius: 0 8px 0 0;
 }
-.stage:not(:fullscreen) .side {
+.stage:not(.full) .side {
   max-height: 100%;
   contain: size;
 }
@@ -137,6 +179,10 @@
   flex-direction: column;
   justify-content: center;
   gap: 4px;
+  border-radius: 0 0 8px 8px;
+}
+.stage.full .subs {
+  border-radius: 0;
 }
 .subMain {
   font-size: clamp(17px, 1.6vw, 24px);
@@ -154,15 +200,32 @@
 }
 
 .controls {
-  grid-area: controls;
+  grid-area: video;
+  align-self: end;
+  z-index: 4;
   position: relative;
   display: flex;
   align-items: center;
   gap: 2px;
   padding: 6px 8px;
-  background: #16181b;
-  border-top: 1px solid #24272b;
-  border-radius: 0 0 8px 8px;
+  opacity: 1;
+  transition: opacity 0.25s ease;
+}
+/* Translucent, blurred bar. The blur sits on a pseudo-element: backdrop-filter on .controls itself would make it the
+   containing block of the fixed bottom-sheet popups on phones. */
+.controls::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(to top, rgba(10, 12, 15, 0.72), rgba(10, 12, 15, 0.45));
+  -webkit-backdrop-filter: blur(12px) saturate(1.3);
+  backdrop-filter: blur(12px) saturate(1.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+.stage.idle .controls {
+  opacity: 0;
+  pointer-events: none;
 }
 .icon {
   display: grid;
@@ -175,7 +238,12 @@
   color: #d8d8d8;
   cursor: pointer;
 }
-.icon:hover,
+@media (hover: hover) {
+  .icon:hover {
+    background: #262a2f;
+    color: #fff;
+  }
+}
 .icon.active {
   background: #262a2f;
   color: #fff;
@@ -292,8 +360,10 @@
   border-radius: 6px;
   cursor: pointer;
 }
-.chapter:hover {
-  background: #26292e;
+@media (hover: hover) {
+  .chapter:hover {
+    background: #26292e;
+  }
 }
 .chapter.current {
   color: #fff;
@@ -328,15 +398,12 @@
 @media (max-width: 900px) {
   .stage {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: 'video' 'subs' 'controls' 'side';
+    grid-template-areas: 'video' 'subs' 'side';
   }
   .video {
     border-radius: 8px 8px 0 0;
   }
-  .controls {
-    border-radius: 0;
-  }
-  .stage:not(:fullscreen) .side {
+  .stage:not(.full) .side {
     contain: none;
     max-height: none;
     min-height: 160px;
@@ -347,6 +414,23 @@
   .subs {
     padding: 8px 12px;
     min-height: 76px;
+  }
+  /* fullscreen on a small screen: no room for the side panel under the video */
+  .stage.full {
+    grid-template-areas: 'video' 'subs';
+  }
+  .stage.full .side {
+    display: none;
+  }
+}
+/* Touch screens: iOS zooms the page into any field under 16px when it gets focus, and leaves it zoomed. */
+@media (pointer: coarse) {
+  .popup select {
+    font-size: 16px;
+  }
+  .icon {
+    min-width: 36px;
+    height: 40px;
   }
 }
 @media (max-width: 600px) {
@@ -362,9 +446,15 @@
   .time {
     font-size: 11.5px;
   }
+  /* popups become a bottom sheet: the video is too short to hold them above the bar */
   .popup {
-    left: 4px;
-    right: 4px;
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom));
     width: auto;
+    max-height: 70vh;
+    max-height: 70dvh;
+    z-index: 1001;
   }
 }

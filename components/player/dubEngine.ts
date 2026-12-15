@@ -11,6 +11,7 @@
  */
 import { activeAt, lastStartingBefore } from '@/lib/timeline'
 import type { VoiceClip } from '@/lib/types'
+import { unlockAudio } from './platform'
 
 interface Slot {
   el: HTMLAudioElement
@@ -43,6 +44,11 @@ export class DubEngine {
   private gain = 1
   private lastSeek = 0
   private lastTick = 0
+  /**
+   * The browser refused to start a clip because no user gesture allowed it yet (iOS Safari, or a play started from
+   * the YouTube iframe's own button, which our page never sees). Cleared once a clip plays; see unlock().
+   */
+  blocked = false
 
   constructor(private basePath = '') {
     const mk = (): Slot => {
@@ -58,6 +64,11 @@ export class DubEngine {
     this.gain = gain
     this.clips = [...clips].map((c) => ({ ...c, start: c.t0, end: c.t0 + c.dur })).sort((a, b) => a.start - b.start)
     for (const s of this.slots) s.clip = null
+  }
+
+  /** Call from a user gesture so both slots may play with sound afterwards (iOS needs this per element). */
+  unlock(): void {
+    for (const s of this.slots) unlockAudio(s.el, s.target === 1)
   }
 
   setVolume(v: number): void {
@@ -122,7 +133,15 @@ export class DubEngine {
       }
       slot.target = 1
       if (slot.el.playbackRate !== rate) slot.el.playbackRate = rate
-      if (slot.el.paused && !slot.el.ended) void slot.el.play().catch(() => {})
+      if (slot.el.paused && !slot.el.ended) {
+        slot.el.play().then(
+          () => (this.blocked = false),
+          (e: unknown) => {
+            if ((e as DOMException)?.name === 'NotAllowedError') this.blocked = true
+          },
+        )
+      }
+      else this.blocked = false // playing (e.g. started by unlock() inside the tap)
       this.preloadAfter(active.end - 0.01)
     }
 

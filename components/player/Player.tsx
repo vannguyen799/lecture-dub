@@ -9,6 +9,14 @@ import Board from './Board'
 import { DubEngine, SmoothClock } from './dubEngine'
 import { IconBack, IconFull, IconFwd, IconGear, IconList, IconNext, IconPause, IconPlay, IconPrev } from './icons'
 import { createHtmlVideoSource, createYouTubeSource, type MediaSource } from './sources'
+import {
+  FULLSCREEN_EVENTS,
+  exitElementFullscreen,
+  fullscreenElement,
+  isVolumeLocked,
+  requestElementFullscreen,
+  unlockAudio,
+} from './platform'
 import styles from './Player.module.css'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
@@ -46,6 +54,11 @@ const fmt = (t: number) => {
 }
 
 type Popup = 'settings' | 'chapters' | null
+/** 'native' = the Fullscreen API; 'page' = our CSS fallback filling the window (iPhone has no element fullscreen). */
+type FullMode = 'native' | 'page' | null
+
+/** The controls bar fades out after this long (ms) without activity while the video plays. */
+const CONTROLS_IDLE = 3000
 
 /** How often (ms) the playback position is checked and, if it moved, saved for "continue watching". */
 const RESUME_SAVE_EVERY = 3000
@@ -95,6 +108,16 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   const [showSidePanel, setShowSidePanel] = useState(true)
   const [autoNext, setAutoNext] = useState(true)
   const [prefsLoaded, setPrefsLoaded] = useState(false)
+  /** iOS/iPadOS: media volume can't be set, only muted (see platform.ts). */
+  const [volumeLocked, setVolumeLocked] = useState(false)
+  /** The dub couldn't start because the browser wants a tap first (iOS). */
+  const [dubBlocked, setDubBlocked] = useState(false)
+  const [fullMode, setFullMode] = useState<FullMode>(null)
+  useEffect(() => setVolumeLocked(isVolumeLocked()), [])
+  /** Controls bar: shown on activity (mouse move, tap, key), hidden after CONTROLS_IDLE ms while playing. */
+  const [active, setActive] = useState(true)
+  const [overControls, setOverControls] = useState(false)
+  const [startedOnce, setStartedOnce] = useState(false)
   const autoplayRef = useRef(false)
 
   // ---- preferences (localStorage) + URL params ----
@@ -309,6 +332,27 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     if (musicRef.current) musicRef.current.volume = Math.min(1, musicVolume * (musicTrack?.volume ?? 1))
   }, [musicVolume, musicTrack])
 
+  // ---- audio unlock (iOS: sound only starts after a user gesture, per element) ----
+  const unlockedRef = useRef(false)
+  const unlockSound = useCallback(() => {
+    dubRef.current?.unlock()
+    const mu = musicRef.current
+    if (mu) unlockAudio(mu, !mu.paused)
+    unlockedRef.current = true
+  }, [])
+  useEffect(() => {
+    // Any tap on the page counts, so a play started later from the YouTube iframe (which our page never sees) still
+    // has its dub. Repeats only after the browser refused a clip again.
+    const onGesture = () => {
+      if (!unlockedRef.current || dubRef.current?.blocked) unlockSound()
+    }
+    const evs = ['touchend', 'click', 'keydown'] as const
+    for (const ev of evs) window.addEventListener(ev, onGesture, true)
+    return () => {
+      for (const ev of evs) window.removeEventListener(ev, onGesture, true)
+    }
+  }, [unlockSound])
+
   // ---- playlist navigation ----
   const prevItem = playlist && playlist.index > 0 ? playlist.items[playlist.index - 1] : undefined
   const nextItem = playlist && playlist.index + 1 < playlist.items.length ? playlist.items[playlist.index + 1] : undefined
@@ -343,6 +387,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
           setT(now)
         }
         setPlaying(isPlaying)
+        setDubBlocked(isPlaying && Boolean(dubRef.current?.blocked))
         const d = m.duration()
         if (d && Math.abs(d - duration) > 1) setDuration(d)
         const ended = m.ended()
@@ -364,21 +409,76 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     const m = mediaRef.current
     if (!m) return
     if (m.isPlaying()) m.pause()
-    else m.play()
-  }, [])
+    else {
+      unlockSound()
+      m.play()
+    }
+  }, [unlockSound])
   const seekBy = useCallback((d: number) => {
     const m = mediaRef.current
     if (m) m.seek(Math.max(0, m.currentTime() + d))
   }, [])
   const seekTo = useCallback((x: number) => mediaRef.current?.seek(x), [])
+  const fullModeRef = useRef<FullMode>(null)
+  useEffect(() => {
+    fullModeRef.current = fullMode
+  }, [fullMode])
   const toggleFullscreen = useCallback(() => {
     const el = stageRef.current
     if (!el) return
-    if (document.fullscreenElement) void document.exitFullscreen()
-    else void el.requestFullscreen()
+    if (fullModeRef.current === 'page') return setFullMode(null)
+    if (fullscreenElement()) return exitElementFullscreen()
+    // No element fullscreen (iPhone) or refused → fill the window instead; dub, subtitles and panels keep working.
+    void requestElementFullscreen(el).then((ok) => !ok && setFullMode('page'))
   }, [])
   useEffect(() => {
+    const sync = () => setFullMode((m) => (fullscreenElement() ? 'native' : m === 'native' ? null : m))
+    for (const ev of FULLSCREEN_EVENTS) document.addEventListener(ev, sync)
+    return () => {
+      for (const ev of FULLSCREEN_EVENTS) document.removeEventListener(ev, sync)
+    }
+  }, [])
+  useEffect(() => {
+    if (fullMode !== 'page') return
+    // page fullscreen: stop the page behind from scrolling
+    const html = document.documentElement
+    const prev = html.style.overflow
+    html.style.overflow = 'hidden'
+    return () => {
+      html.style.overflow = prev
+    }
+  }, [fullMode])
+  // ---- controls bar visibility (like a normal video player) ----
+  const idleTimer = useRef(0)
+  const poke = useCallback(() => {
+    setActive(true)
+    window.clearTimeout(idleTimer.current)
+    idleTimer.current = window.setTimeout(() => setActive(false), CONTROLS_IDLE)
+  }, [])
+  useEffect(() => () => window.clearTimeout(idleTimer.current), [])
+  useEffect(() => {
+    if (playing) {
+      setStartedOnce(true)
+      poke() // just started: keep the bar a moment, then fade
+    }
+  }, [playing, poke])
+  const controlsShown = !playing || popup !== null || active || overControls
+  /** Pointer type of the press that leads to the next click on the tap layer (click itself doesn't say). */
+  const pressTypeRef = useRef('mouse')
+  const onTapLayer = useCallback(() => {
+    if (pressTypeRef.current === 'mouse') {
+      togglePlay()
+      poke()
+    } else if (controlsShown && playing) {
+      // touch: a tap only shows/hides the bar, it never also toggles play
+      window.clearTimeout(idleTimer.current)
+      setActive(false)
+    } else poke()
+  }, [togglePlay, poke, controlsShown, playing])
+
+  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      poke()
       if ((e.target as HTMLElement)?.closest('input,select,textarea')) return
       if (e.code === 'Space' || e.key === 'k') {
         e.preventDefault()
@@ -387,11 +487,14 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
       else if (e.key === 'ArrowRight') seekBy(5)
       else if (e.key === 'f') toggleFullscreen()
       else if (e.key === 'm') setOrigMuted((x) => !x)
-      else if (e.key === 'Escape') setPopup(null)
+      else if (e.key === 'Escape') {
+        setPopup(null)
+        if (fullModeRef.current === 'page') setFullMode(null)
+      }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [togglePlay, seekBy, toggleFullscreen])
+  }, [togglePlay, seekBy, toggleFullscreen, poke])
   useEffect(() => {
     if (!popup) return
     const onDown = (e: PointerEvent) => {
@@ -418,10 +521,36 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
 
   return (
     <div className={styles.wrap}>
-      <div ref={stageRef} className={`${styles.stage} ${showSidePanel && sideHasContent ? '' : styles.noSide}`}>
+      <div
+        ref={stageRef}
+        className={`${styles.stage} ${showSidePanel && sideHasContent ? '' : styles.noSide} ${fullMode ? styles.full : ''} ${fullMode === 'page' ? styles.pageFull : ''} ${controlsShown ? '' : styles.idle}`}
+        onPointerMove={(e) => e.pointerType === 'mouse' && poke()}
+        onPointerLeave={(e) => {
+          if (e.pointerType === 'mouse' && playing) {
+            window.clearTimeout(idleTimer.current)
+            setActive(false)
+          }
+        }}
+      >
         <div className={styles.video}>
           <div ref={hostRef} className={styles.host} />
           {!ready && <div className={styles.loading}>{tr('player.loading')}</div>}
+          {/* Once playing, taps on the picture land here (not in the YouTube iframe, which our page can't see):
+              mouse click = play/pause, touch tap = show/hide the controls. Before the first play YouTube's own
+              play button stays reachable. */}
+          {startedOnce && (
+            <div
+              className={styles.tap}
+              onPointerDown={(e) => (pressTypeRef.current = e.pointerType)}
+              onClick={onTapLayer}
+              aria-hidden
+            />
+          )}
+          {dubBlocked && (
+            <button className={styles.unlock} onClick={unlockSound}>
+              {tr('player.tapForDub')}
+            </button>
+          )}
         </div>
 
         {showSidePanel && sideHasContent && (
@@ -454,7 +583,14 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
           {translated && showOriginalSubs && <div className={styles.subOrig}>{origText ?? ''}</div>}
         </div>
 
-        <div className={styles.controls}>
+        <div
+          className={styles.controls}
+          onPointerEnter={(e) => e.pointerType === 'mouse' && setOverControls(true)}
+          onPointerLeave={() => setOverControls(false)}
+          onPointerDown={poke}
+          onFocus={poke}
+          onInput={poke}
+        >
           {prevItem && (
             <button className={styles.icon} onClick={() => goTo(prevItem.slug, false)} title={tr('player.prevTitle', { title: localize(prevItem.title, prevItem.i18n, uiLang, 'title') ?? '' })} aria-label={tr('player.prev')}>
               <IconPrev />
@@ -486,7 +622,8 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
               aria-label={tr('player.seek')}
             />
             {chapters.map((c, i) =>
-              i > 0 ? <span key={i} className={styles.tick} style={{ left: `${(c.start / (duration || 1)) * 100}%` }} /> : null,
+              // a tick past the end (source shorter than the chapters) would widen the page on phones
+              i > 0 && c.start < (duration || 1) ? <span key={i} className={styles.tick} style={{ left: `${(c.start / (duration || 1)) * 100}%` }} /> : null,
             )}
           </div>
           <span className={styles.time}>
@@ -511,7 +648,11 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
           >
             <IconGear />
           </button>
-          <button className={styles.icon} onClick={toggleFullscreen} aria-label={tr('player.fullscreen')}>
+          <button
+            className={`${styles.icon} ${fullMode ? styles.active : ''}`}
+            onClick={toggleFullscreen}
+            aria-label={tr(fullMode ? 'player.exitFullscreen' : 'player.fullscreen')}
+          >
             <IconFull />
           </button>
 
@@ -564,7 +705,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
                   </select>
                 </label>
               )}
-              {hasVoice && (
+              {hasVoice && !volumeLocked && (
                 <label className={styles.field}>
                   <span>{tr('player.dubVolume')}</span>
                   <input type="range" min={0} max={1} step={0.05} value={dubVolume} onChange={(e) => setDubVolume(Number(e.target.value))} />
@@ -573,7 +714,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
               <div className={styles.field}>
                 <span>{tr('player.original')}</span>
                 <span className={styles.row}>
-                  <input
+                  {!volumeLocked && <input
                     type="range"
                     min={0}
                     max={1}
@@ -582,13 +723,14 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
                     disabled={!hasVoice || origMuted}
                     onChange={(e) => setOrigVolume(sliderToVol(Number(e.target.value)))}
                     aria-label={tr('player.originalVolume')}
-                  />
+                  />}
                   {hasVoice && (
                     <button className={styles.toggle} onClick={() => setOrigMuted((m) => !m)}>
                       {tr(origMuted ? 'player.unmute' : 'player.mute')}
                     </button>
                   )}
                 </span>
+                {volumeLocked && hasVoice && <span className={styles.hint}>{tr('player.volumeLockedDub')}</span>}
               </div>
               <div className={styles.field}>
                 <span>{tr('player.music')}</span>
@@ -601,16 +743,18 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
                       </option>
                     ))}
                   </select>
-                  <input
-                    type="range"
-                    min={0}
-                    max={1}
-                    step={0.01}
-                    value={volToSlider(musicVolume)}
-                    disabled={!musicTrack}
-                    onChange={(e) => setMusicVolume(sliderToVol(Number(e.target.value)))}
-                    aria-label={tr('player.musicVolume')}
-                  />
+                  {!volumeLocked && (
+                    <input
+                      type="range"
+                      min={0}
+                      max={1}
+                      step={0.01}
+                      value={volToSlider(musicVolume)}
+                      disabled={!musicTrack}
+                      onChange={(e) => setMusicVolume(sliderToVol(Number(e.target.value)))}
+                      aria-label={tr('player.musicVolume')}
+                    />
+                  )}
                 </span>
               </div>
               <label className={styles.check}>
