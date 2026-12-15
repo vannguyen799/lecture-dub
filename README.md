@@ -1,23 +1,25 @@
 # Lecture Dub
 
-Watch English lectures with a **Vietnamese dub and bilingual subtitles**. The video plays as usual, while a Vietnamese
-voice reads each line in time with the speaker, and a side panel redraws what's on the board in Vietnamese.
+Watch lectures with a **dub and bilingual subtitles in your own language**. The video plays as usual, while a dub voice
+reads each line in time with the speaker, and a side panel redraws what's on the board in the target language.
+
+Any language can be added: each lecture can carry several translations, and each translation several voices.
 
 **Watch online:** https://vannguyen799.github.io/lecture-dub/
 
 ## What's available
 
-**Game Theory** by Prof. Jiang Xueqin (Predictive History): 29 lectures with Vietnamese subtitles and a Vietnamese
-dub voice.
+**Game Theory** by Prof. Jiang Xueqin (Predictive History): 29 lectures, currently translated and dubbed into
+Vietnamese.
 
 ## What you get
 
-- **Dub voice:** a Vietnamese voice reads each line, timed to the speaker. You can turn the original audio down or
+- **Dub voice:** a voice reads each translated line, timed to the speaker. You can turn the original audio down or
   off, and add background music.
-- **Bilingual subtitles:** the Vietnamese translation with the original English line under it, in a strip below the
-  video so nothing is covered.
-- **Board panel:** what the lecturer writes on the board or slides, redrawn in Vietnamese as simple diagrams and
-  tables.
+- **Bilingual subtitles:** the translation with the original line under it, in a strip below the video so nothing is
+  covered.
+- **Board panel:** what the lecturer writes on the board or slides, redrawn in the target language as simple diagrams
+  and tables.
 - **Term cards:** short explanations that pop up whenever a key term comes up.
 - **Chapters and playlists:** jump between sections of a lecture, see which lectures are translated or dubbed, and let
   the next one play on its own.
@@ -28,13 +30,13 @@ audio.
 
 ## How a lecture gets dubbed
 
-Each lecture goes through two passes:
+Each lecture goes through two passes, for each target language:
 
-1. **Translate.** The English subtitles are cleaned up, split where the speaker pauses, and translated so each line
+1. **Translate.** The original subtitles are cleaned up, split where the speaker pauses, and translated so each line
    fits the time the speaker takes. The board content, term cards and chapters are written in the same pass. Nothing
    here depends on a particular voice.
-2. **Voice.** A Vietnamese voice is picked to suit the speaker, and the dub audio is generated line by line. When a
-   line is edited later, only that line is generated again.
+2. **Voice.** A voice is picked to suit the speaker, and the dub audio is generated line by line. When a line is
+   edited later, only that line is generated again.
 
 All content lives as plain files in this repo; there is no database or backend. The site is a static web page.
 
