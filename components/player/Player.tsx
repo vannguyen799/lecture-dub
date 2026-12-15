@@ -1,6 +1,7 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { activeAt, buildSubtitleCues, buildTermCards, findMentions, lastStartingBefore, visibleCards } from '@/lib/timeline'
+import { RESUME_KEY, parseStore, resumeTime, withPosition, withoutVideo } from '@/lib/resume'
 import type { VideoBundle, VideoSourceRef } from '@/lib/types'
 import { useT, useUiLang } from '@/components/i18n/useT'
 import Board from './Board'
@@ -42,6 +43,9 @@ const fmt = (t: number) => {
 }
 
 type Popup = 'settings' | 'chapters' | null
+
+/** How often (ms) the playback position is checked and, if it moved, saved for "continue watching". */
+const RESUME_SAVE_EVERY = 3000
 
 const sourceLabel = (s: VideoSourceRef, backup: string) => (s.type === 'youtube' ? 'YouTube' : s.label || backup)
 
@@ -138,6 +142,45 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   const origVol = hasVoice ? origVolume : 1
   const origMute = hasVoice ? origMuted : false
 
+  // ---- resume position (localStorage, per video) ----
+  // Spoken lines used to resume at the start of a sentence: dub clips if there is a voice, else the translation lines.
+  const resumeLinesRef = useRef<{ start: number; end: number }[]>([])
+  useEffect(() => {
+    resumeLinesRef.current = voice?.clips.length
+      ? voice.clips.map((c) => ({ start: c.t0, end: c.t0 + c.dur }))
+      : (L?.segments ?? [])
+  }, [voice, L])
+  /** Off until the saved position has been applied, so a fresh source at 0:00 never overwrites it. */
+  const canSaveRef = useRef(false)
+  const savedAtRef = useRef<number | null>(null)
+  const savePosition = useCallback(() => {
+    const m = mediaRef.current
+    if (!m || !canSaveRef.current) return
+    const now = m.ended() ? Infinity : m.currentTime()
+    if (savedAtRef.current !== null && (now === savedAtRef.current || Math.abs(now - savedAtRef.current) < 1)) return
+    savedAtRef.current = now
+    try {
+      const store = parseStore(localStorage.getItem(RESUME_KEY))
+      const next = Number.isFinite(now)
+        ? withPosition(store, video.slug, now, m.duration() || video.duration, Date.now())
+        : withoutVideo(store, video.slug)
+      localStorage.setItem(RESUME_KEY, JSON.stringify(next))
+    } catch {
+      // storage full or blocked: resuming is best-effort
+    }
+  }, [video.slug, video.duration])
+  useEffect(() => {
+    const timer = window.setInterval(savePosition, RESUME_SAVE_EVERY)
+    const onHide = () => document.visibilityState === 'hidden' && savePosition()
+    window.addEventListener('pagehide', savePosition)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('pagehide', savePosition)
+      document.removeEventListener('visibilitychange', onHide)
+    }
+  }, [savePosition])
+
   // ---- media source lifecycle ----
   useEffect(() => {
     const host = hostRef.current
@@ -147,6 +190,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     let created: MediaSource | null = null
     let isReady = false
     setReady(false)
+    canSaveRef.current = false
     // Fail over to the next source when this one errors or never becomes ready.
     const failover = (code?: number) => {
       if (cancelled || sourceIdx + 1 >= sources.length) return
@@ -155,13 +199,33 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     }
     const timer = window.setTimeout(() => !isReady && failover(), 20000)
     const onError = (code: number) => failover(code)
+    // Runs once both the player is ready and `created` is assigned (YouTube fires onReady before its factory resolves).
+    let started = false
+    const start = () => {
+      const m = created
+      if (cancelled || started || !isReady || !m) return
+      started = true
+      // ?t=<seconds> wins; otherwise continue where this video was left off (also after a source failover).
+      const q = Number(new URLSearchParams(location.search).get('t'))
+      let at: number | null = q > 0 ? q : null
+      if (at === null) {
+        try {
+          const store = parseStore(localStorage.getItem(RESUME_KEY))
+          at = resumeTime(store, video.slug, m.duration() || video.duration, resumeLinesRef.current)
+        } catch {
+          at = null
+        }
+      }
+      if (at !== null) m.seek(at)
+      savedAtRef.current = at
+      canSaveRef.current = true
+      if (autoplayRef.current) m.play()
+    }
     const onReady = () => {
       if (cancelled) return
       isReady = true
       setReady(true)
-      const q = Number(new URLSearchParams(location.search).get('t'))
-      if (q > 0) created?.seek(q)
-      if (autoplayRef.current) created?.play()
+      start()
     }
     void (async () => {
       created =
@@ -169,16 +233,21 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
           ? await createYouTubeSource(host, ref.id, onReady, onError)
           : createHtmlVideoSource(host, ref.url.startsWith('/') ? BASE + ref.url : ref.url, ref.poster, onReady, onError)
       if (cancelled) created.destroy()
-      else mediaRef.current = created
+      else {
+        mediaRef.current = created
+        start()
+      }
     })()
     return () => {
       cancelled = true
       window.clearTimeout(timer)
+      if (mediaRef.current === created) savePosition()
+      canSaveRef.current = false
       created?.destroy()
       mediaRef.current = null
       host.innerHTML = ''
     }
-  }, [sources, sourceIdx])
+  }, [sources, sourceIdx, video.slug, video.duration, savePosition])
 
   // ---- dub engine ----
   useEffect(() => {
@@ -265,6 +334,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
         if (d && Math.abs(d - duration) > 1) setDuration(d)
         const ended = m.ended()
         if (ended && !endedRef.current) {
+          savePosition() // watched to the end: forget the position
           const { autoNext: on, nextItem: nx, goTo: go } = autoNextRef.current
           if (on && nx) go(nx.slug, true)
         }
@@ -274,7 +344,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
     }
     raf = requestAnimationFrame(loop)
     return () => cancelAnimationFrame(raf)
-  }, [duration])
+  }, [duration, savePosition])
 
   // ---- controls ----
   const togglePlay = useCallback(() => {

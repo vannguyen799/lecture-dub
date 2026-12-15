@@ -52,6 +52,13 @@ export async function createYouTubeSource(
   const mount = document.createElement('div')
   host.appendChild(mount)
   let ready = false
+  // Before the first play, seekTo() would start playback, so a seek is held here and applied on play.
+  let pendingStart: number | null = null
+  const applyPending = (p: YT.Player) => {
+    if (pendingStart === null) return
+    p.seekTo(pendingStart, true)
+    pendingStart = null
+  }
   const player: YT.Player = await new Promise((resolve) => {
     const p = new Y.Player(mount, {
       videoId,
@@ -73,18 +80,29 @@ export async function createYouTubeSource(
           onReady()
         },
         onError: (e) => onError?.(e.data),
+        // Started from YouTube's own play button: still honour a held seek.
+        onStateChange: (e) => {
+          if (e.data === Y.PlayerState.PLAYING) applyPending(e.target)
+        },
       },
     })
   })
   return {
-    currentTime: () => (ready ? player.getCurrentTime() : 0),
+    currentTime: () => pendingStart ?? (ready ? player.getCurrentTime() : 0),
     duration: () => (ready ? player.getDuration() : 0),
     isPlaying: () => ready && player.getPlayerState() === Y.PlayerState.PLAYING,
     ended: () => ready && player.getPlayerState() === Y.PlayerState.ENDED,
     playbackRate: () => (ready ? player.getPlaybackRate() : 1),
-    play: () => player.playVideo(),
+    play: () => {
+      applyPending(player)
+      player.playVideo()
+    },
     pause: () => player.pauseVideo(),
-    seek: (t) => player.seekTo(t, true),
+    seek: (t) => {
+      const s = ready ? player.getPlayerState() : Y.PlayerState.UNSTARTED
+      if (s === Y.PlayerState.UNSTARTED || s === Y.PlayerState.CUED) pendingStart = t
+      else player.seekTo(t, true)
+    },
     setVolume: (v) => player.setVolume(Math.round(Math.max(0, Math.min(1, v)) * 100)),
     setMuted: (m) => (m ? player.mute() : player.unMute()),
     destroy: () => {
