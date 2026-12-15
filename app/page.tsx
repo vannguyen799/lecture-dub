@@ -1,5 +1,7 @@
 import Link from 'next/link'
-import { STATUS_LABEL, thumb } from '@/components/site/Episodes'
+import LangSwitch from '@/components/i18n/LangSwitch'
+import { T } from '@/components/i18n/useT'
+import { thumb } from '@/components/site/Episodes'
 import { listLangs, listPlaylists, listVideos, playlistItems, videoStatus } from '@/lib/content'
 
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`
@@ -12,10 +14,13 @@ export default function Home() {
     <main>
       <header className="site">
         <h1>Lecture Dub</h1>
+        <LangSwitch />
       </header>
       {playlists.length > 0 && (
         <>
-          <div className="section-title">Playlist</div>
+          <div className="section-title">
+            <T k="site.playlists" />
+          </div>
           <div className="grid">
             {playlists.map((p) => {
               const items = playlistItems(p)
@@ -28,7 +33,7 @@ export default function Home() {
                   <div className="meta">
                     <h2>{p.title}</h2>
                     <p>
-                      {items.length} bài · {done} đã dịch
+                      <T k="site.lessonsDone" v={{ n: items.length, done }} />
                     </p>
                   </div>
                 </Link>
@@ -39,7 +44,9 @@ export default function Home() {
       )}
       {videos.length > 0 && (
         <>
-          <div className="section-title">Video lẻ</div>
+          <div className="section-title">
+            <T k="site.singleVideos" />
+          </div>
           <div className="grid">
             {videos.map((v) => (
               <Link key={v.slug} href={`/v/${v.slug}/`} className="tile">
@@ -49,7 +56,9 @@ export default function Home() {
                   <h2>{v.title}</h2>
                   <p>
                     {fmt(v.duration)} · {listLangs(v.slug).join(', ')}
-                    <span className="status">{STATUS_LABEL[videoStatus(v.slug)]}</span>
+                    <span className="status">
+                      <T k={`status.${videoStatus(v.slug)}`} />
+                    </span>
                   </p>
                 </div>
               </Link>
@@ -57,7 +66,9 @@ export default function Home() {
           </div>
         </>
       )}
-      {!playlists.length && !videos.length && <p>Chưa có video. Xem AGENTS.md → quy trình thêm video mới.</p>}
+      {!playlists.length && !videos.length && <p>
+          <T k="site.empty" />
+        </p>}
     </main>
   )
 }

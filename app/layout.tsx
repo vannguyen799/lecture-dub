@@ -1,16 +1,20 @@
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import { HtmlLang } from '@/components/i18n/useT'
 import './globals.css'
 
 export const metadata: Metadata = {
   title: 'Lecture Dub',
-  description: 'Bài giảng lồng tiếng, phụ đề song ngữ và giải thích thuật ngữ',
+  description: 'Dubbed lectures with bilingual subtitles and term explanations',
 }
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi">
-      <body>{children}</body>
+    <html lang="en">
+      <body>
+        <HtmlLang />
+        {children}
+      </body>
     </html>
   )
 }

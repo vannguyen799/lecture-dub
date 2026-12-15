@@ -1,5 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import LangSwitch from '@/components/i18n/LangSwitch'
+import { T } from '@/components/i18n/useT'
 import Episodes, { thumb } from '@/components/site/Episodes'
 import { listPlaylists, playlistItems, videoMeta } from '@/lib/content'
 
@@ -27,8 +29,9 @@ export default async function PlaylistPage({ params }: { params: Promise<{ slug:
         <Link href="/">← Lecture Dub</Link>
         <h1>{p.title}</h1>
         <span className="crumb">
-          {items.length} bài · {done} đã dịch
+          <T k="site.lessonsDone" v={{ n: items.length, done }} />
         </span>
+        <LangSwitch />
       </header>
       {p.description && <p className="desc">{p.description}</p>}
       <Episodes items={items} />

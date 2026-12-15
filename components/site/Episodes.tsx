@@ -1,11 +1,6 @@
 import Link from 'next/link'
+import { T } from '@/components/i18n/useT'
 import type { PlaylistItemRef, VideoSourceRef } from '@/lib/types'
-
-export const STATUS_LABEL: Record<PlaylistItemRef['status'], string> = {
-  ingested: 'Phụ đề gốc',
-  translated: 'Đã dịch',
-  voiced: 'Lồng tiếng',
-}
 
 export const thumb = (sources: VideoSourceRef[]) => {
   const yt = sources.find((s) => s.type === 'youtube')
@@ -21,7 +16,9 @@ export default function Episodes({ items, current }: { items: (PlaylistItemRef &
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={it.thumb} alt="" loading="lazy" />
           <span className="t">{it.title}</span>
-          <span className={`s ${it.status}`}>{STATUS_LABEL[it.status]}</span>
+          <span className={`s ${it.status}`}>
+            <T k={`status.${it.status}`} />
+          </span>
         </Link>
       ))}
     </div>

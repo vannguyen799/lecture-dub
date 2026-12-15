@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import LangSwitch from '@/components/i18n/LangSwitch'
 import Player from '@/components/player/Player'
 import Episodes, { thumb } from '@/components/site/Episodes'
 import { listVideos, loadVideo, videoMeta } from '@/lib/content'
@@ -29,6 +30,7 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
           <Link href="/">← Lecture Dub</Link>
         )}
         <h1>{bundle.video.title}</h1>
+        <LangSwitch />
       </header>
       <Player bundle={bundle} />
       {bundle.video.description && <p className="desc">{bundle.video.description}</p>}
