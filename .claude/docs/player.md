@@ -11,6 +11,9 @@
 - Term cards (`lib/timeline.ts`): every mention in the translation (at clip time) or the original cues opens/extends a
   card (`hold` 12 s, merge 20 s); max 2 visible, newest first.
 - Preferences (language, voice per language, volumes, music, toggles) persist in `localStorage` (`lecture-dub:prefs`).
+- Resume: the position per video is saved in `localStorage` (`lecture-dub:resume`, `lib/resume.ts`) every 3 s when it
+  moved and on page hide; on load the player seeks there (back to the start of the spoken line), `?t=` wins. First 10 s
+  and last 30 s / 3 % are not kept. YouTube seeks before the first play are held in `sources.ts` and applied on play.
 - Controls bar: icons only; settings (language, voice, volumes, music, toggles, source) and chapters open as popups
   from the gear / list icons (close on outside click or Esc). Chapter boundaries are ticks on the seek bar.
 - No voice for the language → original audio plays at full volume, settings show "Chưa có"; no translation →
