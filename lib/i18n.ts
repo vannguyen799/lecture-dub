@@ -1,3 +1,5 @@
+import type { LocalizedText, TextVariants } from './types'
+
 // UI strings (site chrome, player controls). Lecture content (subtitles, board, terms) is data in content/, not here.
 // Static export: no proxy/locale routes, so the UI language is chosen on the client and saved in localStorage.
 
@@ -36,6 +38,7 @@ const en = {
   'player.settings': 'Settings',
   'player.fullscreen': 'Fullscreen',
   'player.dubLanguage': 'Dub language',
+  'player.originalDub': 'Original ({lang}), no dub',
   'player.voice': 'Dub voice',
   'player.noVoice': 'None yet — playing original audio',
   'player.dubVolume': 'Dub volume',
@@ -86,6 +89,7 @@ const vi: Record<MsgKey, Message> = {
   'player.settings': 'Cài đặt',
   'player.fullscreen': 'Toàn màn hình',
   'player.dubLanguage': 'Ngôn ngữ lồng tiếng',
+  'player.originalDub': 'Gốc ({lang}), không lồng tiếng',
   'player.voice': 'Giọng lồng',
   'player.noVoice': 'Chưa có — đang phát tiếng gốc',
   'player.dubVolume': 'Âm lượng giọng lồng',
@@ -119,4 +123,26 @@ export function translate(lang: UiLang, key: MsgKey, vars: Vars = {}): string {
   const msg = MESSAGES[lang][key] ?? MESSAGES[DEFAULT_UI_LANG][key]
   const tpl = typeof msg === 'string' ? msg : msg[new Intl.PluralRules(lang).select(Number(vars.n)) === 'one' ? 'one' : 'other']
   return tpl.replace(/\{(\w+)\}/g, (m, name: string) => (name in vars ? String(vars[name]) : m))
+}
+
+/** Title or description for the UI language: `i18n[ui]` when present, else the base text (written in defaultLang). */
+export const localize = (base: string | undefined, i18n: TextVariants | undefined, ui: string, field: keyof LocalizedText) =>
+  i18n?.[ui]?.[field] ?? base
+
+/** Dub-language value meaning "no dub: original audio and subtitles". */
+export const ORIGINAL_DUB = ''
+
+/** A dub language the viewer picked in the player, remembered with the UI language it was picked under. */
+export interface DubChoice {
+  lang: string
+  ui: string
+}
+
+/**
+ * Dub language to play: the viewer's own pick while the UI stays in the language it was made under, otherwise the
+ * UI language when the video has a translation in it, otherwise the original audio.
+ */
+export function pickDubLang(available: string[], ui: string, chosen?: DubChoice | null): string {
+  if (chosen && chosen.ui === ui && (chosen.lang === ORIGINAL_DUB || available.includes(chosen.lang))) return chosen.lang
+  return available.includes(ui) ? ui : ORIGINAL_DUB
 }

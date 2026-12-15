@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import LangSwitch from '@/components/i18n/LangSwitch'
-import { T } from '@/components/i18n/useT'
+import { Loc, T } from '@/components/i18n/useT'
 import { thumb } from '@/components/site/Episodes'
 import { listLangs, listPlaylists, listVideos, playlistItems, videoStatus } from '@/lib/content'
 
@@ -31,7 +31,9 @@ export default function Home() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={first ? thumb(first.sources) : undefined} alt="" />
                   <div className="meta">
-                    <h2>{p.title}</h2>
+                    <h2>
+                      <Loc text={p.title} i18n={p.i18n} field="title" />
+                    </h2>
                     <p>
                       <T k="site.lessonsDone" v={{ n: items.length, done }} />
                     </p>
@@ -53,7 +55,9 @@ export default function Home() {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={thumb(v.sources)} alt="" />
                 <div className="meta">
-                  <h2>{v.title}</h2>
+                  <h2>
+                    <Loc text={v.title} i18n={v.i18n} field="title" />
+                  </h2>
                   <p>
                     {fmt(v.duration)} · {listLangs(v.slug).join(', ')}
                     <span className="status">

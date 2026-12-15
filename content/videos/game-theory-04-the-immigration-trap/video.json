@@ -2,6 +2,12 @@
   "slug": "game-theory-04-the-immigration-trap",
   "title": "Game Theory #4: Cái bẫy nhập cư (The Immigration Trap)",
   "description": "Giáo sư Jiang (Predictive History) dùng chuyện nhập cư để cho thấy trò chơi đã bị sắp đặt sẵn: vì sao người Đông Á ở Mỹ chăm chỉ theo luật mà vẫn có địa vị thấp, và vì sao nhập cư là một tình cờ của lịch sử, không bền vững. Bài giảng ngày 15/1/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #4: The Immigration Trap",
+      "description": "In this Thursday, January 15, 2026 lecture to his Beijing high school students, Professor Jiang uses the example of immigration to illustrate how games are rigged."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"35HRPLVyF0g"},
     {"type":"url","url":"","label":"Backup"}

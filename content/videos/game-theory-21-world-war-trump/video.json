@@ -2,6 +2,12 @@
   "slug": "game-theory-21-world-war-trump",
   "title": "Game Theory #21: Thế chiến Trump (World War Trump)",
   "description": "Giáo sư Jiang (Predictive History) đọc cùng học sinh Chiến lược Quốc phòng Quốc gia 2026 của Mỹ để giải thích vì sao cuộc chiến ở Iran sẽ không kết thúc: Mỹ muốn một thế giới chìm trong xung đột để kiểm soát các điểm nghẽn thương mại và buộc Trung Quốc phục tùng. Bài giảng ngày 21/4/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #21: World War Trump",
+      "description": "In this Tuesday, April 21, 2026 lecture to his Beijing high school students, Professor Jiang explains America's national security strategy, and why this war in Iran cannot end."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"Ts-AA6LQf6I"},
     {"type":"url","url":"","label":"Backup"}

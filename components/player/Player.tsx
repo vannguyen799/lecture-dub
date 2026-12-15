@@ -4,6 +4,7 @@ import { activeAt, buildSubtitleCues, buildTermCards, findMentions, lastStarting
 import { RESUME_KEY, parseStore, resumeTime, withPosition, withoutVideo } from '@/lib/resume'
 import type { VideoBundle, VideoSourceRef } from '@/lib/types'
 import { useT, useUiLang } from '@/components/i18n/useT'
+import { ORIGINAL_DUB, localize, pickDubLang, type DubChoice } from '@/lib/i18n'
 import Board from './Board'
 import { DubEngine, SmoothClock } from './dubEngine'
 import { IconBack, IconFull, IconFwd, IconGear, IconList, IconNext, IconPause, IconPlay, IconPrev } from './icons'
@@ -14,7 +15,9 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 const PREFS_KEY = 'lecture-dub:prefs'
 
 interface Prefs {
-  lang: string
+  /** Dub language the viewer picked ('' = original audio) and the UI language it was picked under. */
+  lang?: string
+  langFor?: string
   voice: Record<string, string>
   origVolume: number
   origMuted: boolean
@@ -81,7 +84,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   const [duration, setDuration] = useState(video.duration)
   const [popup, setPopup] = useState<Popup>(null)
 
-  const [lang, setLang] = useState(video.defaultLang)
+  const [dubChoice, setDubChoice] = useState<DubChoice | null>(null)
   const [voiceByLang, setVoiceByLang] = useState<Record<string, string>>({})
   const [origVolume, setOrigVolume] = useState(0.15)
   const [origMuted, setOrigMuted] = useState(true)
@@ -97,7 +100,8 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   // ---- preferences (localStorage) + URL params ----
   useEffect(() => {
     const p = loadPrefs()
-    if (p.lang && langs.some((l) => l.meta.code === p.lang)) setLang(p.lang)
+    // Older prefs have no langFor: they predate the UI language, so the dub follows the UI instead.
+    if (p.lang !== undefined && p.langFor) setDubChoice({ lang: p.lang, ui: p.langFor })
     if (p.voice) setVoiceByLang(p.voice)
     if (p.origVolume !== undefined) setOrigVolume(p.origVolume)
     if (p.origMuted !== undefined) setOrigMuted(p.origMuted)
@@ -119,12 +123,21 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   }, [langs, video.sources])
   useEffect(() => {
     if (!prefsLoaded) return
-    const p: Prefs = { lang, voice: voiceByLang, origVolume, origMuted, dubVolume, musicVolume, music: musicId, showOriginalSubs, showSidePanel, autoNext }
+    const p: Prefs = { lang: dubChoice?.lang, langFor: dubChoice?.ui, voice: voiceByLang, origVolume, origMuted, dubVolume, musicVolume, music: musicId, showOriginalSubs, showSidePanel, autoNext }
     localStorage.setItem(PREFS_KEY, JSON.stringify(p))
-  }, [prefsLoaded, lang, voiceByLang, origVolume, origMuted, dubVolume, musicVolume, musicId, showOriginalSubs, showSidePanel, autoNext])
+  }, [prefsLoaded, dubChoice, voiceByLang, origVolume, origMuted, dubVolume, musicVolume, musicId, showOriginalSubs, showSidePanel, autoNext])
 
   // ---- derived data for the selected language/voice ----
-  const L = langs.find((l) => l.meta.code === lang) ?? langs[0]
+  // UI in a language the video is dubbed/translated into → that dub; otherwise the original audio (see pickDubLang).
+  const lang = pickDubLang(langs.map((l) => l.meta.code), uiLang, dubChoice)
+  const L = lang === ORIGINAL_DUB ? undefined : langs.find((l) => l.meta.code === lang)
+  const sourceLangName = useMemo(() => {
+    try {
+      return new Intl.DisplayNames([uiLang], { type: 'language' }).of(source.lang) ?? source.lang
+    } catch {
+      return source.lang
+    }
+  }, [uiLang, source.lang])
   const voiceId = (L && voiceByLang[L.meta.code]) || L?.meta.defaultVoice
   const voice = L?.voices.find((v) => v.id === voiceId) ?? L?.voices[0]
   const hasVoice = Boolean(voice?.clips.length)
@@ -443,7 +456,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
 
         <div className={styles.controls}>
           {prevItem && (
-            <button className={styles.icon} onClick={() => goTo(prevItem.slug, false)} title={tr('player.prevTitle', { title: prevItem.title })} aria-label={tr('player.prev')}>
+            <button className={styles.icon} onClick={() => goTo(prevItem.slug, false)} title={tr('player.prevTitle', { title: localize(prevItem.title, prevItem.i18n, uiLang, 'title') ?? '' })} aria-label={tr('player.prev')}>
               <IconPrev />
             </button>
           )}
@@ -451,7 +464,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
             {playing ? <IconPause /> : <IconPlay />}
           </button>
           {nextItem && (
-            <button className={styles.icon} onClick={() => goTo(nextItem.slug, false)} title={tr('player.nextTitle', { title: nextItem.title })} aria-label={tr('player.next')}>
+            <button className={styles.icon} onClick={() => goTo(nextItem.slug, false)} title={tr('player.nextTitle', { title: localize(nextItem.title, nextItem.i18n, uiLang, 'title') ?? '' })} aria-label={tr('player.next')}>
               <IconNext />
             </button>
           )}
@@ -525,7 +538,8 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
             <div ref={popupRef} className={styles.popup} role="dialog" aria-label={tr('player.settings')}>
               <label className={styles.field}>
                 <span>{tr('player.dubLanguage')}</span>
-                <select value={L?.meta.code} onChange={(e) => setLang(e.target.value)}>
+                <select value={lang} onChange={(e) => setDubChoice({ lang: e.target.value, ui: uiLang })}>
+                  <option value={ORIGINAL_DUB}>{tr('player.originalDub', { lang: sourceLangName })}</option>
                   {langs.map((l) => (
                     <option key={l.meta.code} value={l.meta.code}>
                       {l.meta.name}
@@ -533,21 +547,23 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
                   ))}
                 </select>
               </label>
-              <label className={styles.field}>
-                <span>{tr('player.voice')}</span>
-                <select
-                  value={voice?.id ?? ''}
-                  onChange={(e) => L && setVoiceByLang((v) => ({ ...v, [L.meta.code]: e.target.value }))}
-                  disabled={!L?.voices.length}
-                >
-                  {L?.voices.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.name}
-                    </option>
-                  ))}
-                  {!L?.voices.length && <option value="">{tr('player.noVoice')}</option>}
-                </select>
-              </label>
+              {L && (
+                <label className={styles.field}>
+                  <span>{tr('player.voice')}</span>
+                  <select
+                    value={voice?.id ?? ''}
+                    onChange={(e) => L && setVoiceByLang((v) => ({ ...v, [L.meta.code]: e.target.value }))}
+                    disabled={!L?.voices.length}
+                  >
+                    {L?.voices.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.name}
+                      </option>
+                    ))}
+                    {!L?.voices.length && <option value="">{tr('player.noVoice')}</option>}
+                  </select>
+                </label>
+              )}
               {hasVoice && (
                 <label className={styles.field}>
                   <span>{tr('player.dubVolume')}</span>
@@ -634,7 +650,7 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
         </div>
       </div>
 
-      {(chapter || !translated || !hasVoice || sourceNote) && (
+      {(chapter || (L && (!translated || !hasVoice)) || sourceNote) && (
         <div className={styles.meta}>
           {sourceNote && (
             <span className={styles.badge}>
@@ -646,8 +662,8 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
             </span>
           )}
           {chapter && <span>{chapter.title}</span>}
-          {!translated && <span className={styles.badge}>{tr('player.notTranslated')}</span>}
-          {translated && !hasVoice && <span className={styles.badge}>{tr('player.notVoiced')}</span>}
+          {L && !translated && <span className={styles.badge}>{tr('player.notTranslated')}</span>}
+          {L && translated && !hasVoice && <span className={styles.badge}>{tr('player.notVoiced')}</span>}
         </div>
       )}
     </div>

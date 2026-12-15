@@ -2,6 +2,12 @@
   "slug": "game-theory-18-trump-world-order",
   "title": "Game Theory #18: Trật tự thế giới Trump (Trump World Order)",
   "description": "Giáo sư Jiang (Predictive History) đặt giả thuyết rằng Donald Trump cố tình để thua cuộc chiến ở Iran: khi vùng Vịnh sụp đổ, châu Âu và châu Á phải trông vào dầu mỏ, lương thực của Bắc Mỹ, mở đường cho một \"trật tự thế giới Trump\" thay thế trật tự thế giới mới. Bài giảng ngày 2/4/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #18: Trump World Order",
+      "description": "In this Thursday, April 2, 2026 lecture to his Beijing high school students, Professor Jiang explains Donald Trump's grand plan."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"xrmERlHUqBk"},
     {"type":"url","url":"","label":"Backup"}

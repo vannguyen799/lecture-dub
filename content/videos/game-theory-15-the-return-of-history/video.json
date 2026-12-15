@@ -2,6 +2,12 @@
   "slug": "game-theory-15-the-return-of-history",
   "title": "Game Theory #15: Sự trở lại của lịch sử (The Return of History)",
   "description": "Giáo sư Jiang (Predictive History) lập luận rằng cuộc chiến Mỹ – Iran đánh dấu hồi kết của Pax Americana và toàn cầu hóa, và phác họa một thế giới mới, nơi chỉ những xã hội biết chuyển từ hiệu quả sang bền bỉ mới tồn tại. Bài giảng ngày 24/3/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #15: The Return of History",
+      "description": "In this Tuesday, March 24, 2026 lecture to his Beijing high school students, Professor Jiang argues that the US-Iran war marks the end of Pax Americana and globalization."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"zAer-Mqe7tQ"},
     {"type":"url","url":"","label":"Backup"}

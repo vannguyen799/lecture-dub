@@ -2,6 +2,12 @@
   "slug": "game-theory-28-predictive-history",
   "title": "Game Theory #28: Lịch sử dự báo (Predictive History)",
   "description": "Giáo sư Jiang (Predictive History) ôn lại toàn bộ học kỳ và gộp tất cả thành một khung lý thuyết: ba lời giải thích cho việc Mỹ tấn công Iran, vai trò của huyền học, hội kín và Kabbalah, rồi cuộc nội chiến giữa vị thần tiền bạc và Thượng đế AI. Bài giảng ôn tập trước kỳ thi cuối kỳ, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #28: Predictive History",
+      "description": "In this talk to his Beijing high school students, Professor Jiang reviews all the important ideas from this semester."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"dja6dkCfngE"}
   ],

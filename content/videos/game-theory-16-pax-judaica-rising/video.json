@@ -2,6 +2,12 @@
   "slug": "game-theory-16-pax-judaica-rising",
   "title": "Game Theory #16: Pax Judaica trỗi dậy (Pax Judaica Rising)",
   "description": "Giáo sư Jiang (Predictive History) lý giải vì sao Mỹ đang thua cuộc chiến với Iran và vì sao Israel mới là bên hưởng lợi nhiều nhất: Israel đang chứng minh với giới tinh hoa toàn cầu rằng mình đủ sức thay Mỹ làm đế chế ở Trung Đông, mở ra một Pax Judaica. Bài giảng ngày 26/3/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #16: Pax Judaica Rising",
+      "description": "In this Thursday, March 26, 2026 lecture to his Beijing high school students, Professor Jiang explains that Israel has the most to benefit from the war between the United States and Iran."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"mk4vcHtawSo"},
     {"type":"url","url":"","label":"Backup"}

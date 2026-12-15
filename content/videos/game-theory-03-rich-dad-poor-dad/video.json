@@ -2,6 +2,12 @@
   "slug": "game-theory-03-rich-dad-poor-dad",
   "title": "Game Theory #3: Cha giàu, cha nghèo (Rich Dad, Poor Dad)",
   "description": "Giáo sư Jiang (Predictive History) lý giải ai thành công và vì sao: từ thí nghiệm kẹo dẻo, cách nuôi dạy con của cha mẹ giàu và nghèo, đến dịch chuyển xã hội và nguồn gốc các cuộc cách mạng. Bài giảng ngày 13/1/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #3: Rich Dad, Poor Dad",
+      "description": "In this Tuesday, January 13, 2026 lecture to his Beijing high school students, Professor Jiang explains who succeeds, and why."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"MX93U4KzA28"},
     {"type":"url","url":"","label":"Backup"}

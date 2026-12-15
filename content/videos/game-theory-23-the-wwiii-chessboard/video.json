@@ -2,6 +2,12 @@
   "slug": "game-theory-23-the-wwiii-chessboard",
   "title": "Game Theory #23: Bàn cờ Thế chiến thứ ba (The WWIII Chessboard)",
   "description": "Giáo sư Jiang (Predictive History) phân tích thế giới quan và đại chiến lược của bốn người chơi chính trong Thế chiến thứ ba là Mỹ, Nga, Iran và Israel, qua mô hình bàn cờ vua và những tác phẩm văn học định hình mỗi nền văn hóa. Bài giảng ngày 7/5/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #23: The WWIII Chessboard",
+      "description": "In this Thursday, May 7, 2026 lecture to his Beijing high school students, Professor Jiang explains the worldview and strategy of the four major participants of World War III."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"6aNh6sBpqvQ"},
     {"type":"url","url":"","label":"Backup"}

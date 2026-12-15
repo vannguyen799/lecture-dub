@@ -2,6 +2,12 @@
   "slug": "game-theory-11-the-law-of-escalation",
   "title": "Game Theory #11: Quy luật leo thang (The Law of Escalation)",
   "description": "Giáo sư Jiang (Predictive History) trình bày quy luật leo thang: vì sao trong cuộc chiến Mỹ – Iran, kiểm soát leo thang quan trọng hơn ưu thế leo thang, kèm ba dự đoán về bộ binh, vũ khí hạt nhân và thánh đường Al-Aqsa. Bài giảng ngày 10/3/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #11: The Law of Escalation",
+      "description": "In this Tuesday, March 10, 2026 lecture to his Beijing high school students, Professor Jiang explains why escalation control is more important than escalation dominance in the US-Iran War."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"fz-Dan7NRss"},
     {"type":"url","url":"","label":"Backup"}

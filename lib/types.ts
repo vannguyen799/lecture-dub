@@ -25,10 +25,23 @@ export type VideoSourceRef =
    */
   | { type: 'url'; url: string; poster?: string; label?: string }
 
+/** Title/description of a video or playlist in one more language. */
+export interface LocalizedText {
+  title?: string
+  description?: string
+}
+
+/**
+ * Per-UI-language titles and descriptions, keyed by language code (e.g. { en: {...} }). `title`/`description`
+ * themselves are in the video's `defaultLang`; the site picks `i18n[uiLang]` when it exists.
+ */
+export type TextVariants = Record<string, LocalizedText>
+
 export interface VideoMeta {
   slug: string
   title: string
   description?: string
+  i18n?: TextVariants
   /** Primary source + optional alternatives (the player can switch). */
   sources: VideoSourceRef[]
   /** Seconds. */
@@ -73,6 +86,7 @@ export interface Playlist {
   slug: string
   title: string
   description?: string
+  i18n?: TextVariants
   /** YouTube playlist id, when imported from one. */
   youtubeList?: string
   /** Video slugs in order. */
@@ -215,12 +229,14 @@ export type VideoStatus = 'ingested' | 'translated' | 'voiced'
 export interface PlaylistItemRef {
   slug: string
   title: string
+  i18n?: TextVariants
   status: VideoStatus
 }
 
 export interface PlaylistContext {
   slug: string
   title: string
+  i18n?: TextVariants
   index: number
   items: PlaylistItemRef[]
 }

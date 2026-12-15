@@ -2,6 +2,12 @@
   "slug": "game-theory-09-the-us-iran-war",
   "title": "Game Theory #9: Chiến tranh Mỹ – Iran (The US-Iran War)",
   "description": "Giáo sư Jiang (Predictive History) dùng lý thuyết trò chơi phân tích cuộc chiến Mỹ – Israel với Iran vừa nổ ra: vì sao Iran đánh vào các nước vùng Vịnh, eo biển Hormuz, nguồn nước và chiến lược của mỗi bên. Bài giảng ngày 3/3/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #9: The US-Iran War",
+      "description": "In this Tuesday, March 3, 2026 lecture, Professor Jiang (Predictive History) uses game theory to analyse the newly started US-Israel war with Iran: why Iran strikes the Gulf states, the Strait of Hormuz, water supplies and each side's strategy."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"jIS2eB-rGv0"},
     {"type":"url","url":"","label":"Backup"}

@@ -2,6 +2,12 @@
   "slug": "game-theory-06-the-worlds-bank",
   "title": "Game Theory #6: Ngân hàng của thế giới (The World's Bank)",
   "description": "Giáo sư Jiang (Predictive History) giải thích cách Đế quốc Anh, từ Cách mạng Vinh quang và Ngân hàng Anh, biến thành một hệ thống tài chính hải ngoại giúp giới tinh hoa khắp thế giới tẩu tán và rửa tiền, một trò chơi vẫn tiếp diễn đến ngày nay. Bài giảng ngày 22/1/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #6: The World's Bank",
+      "description": "In this Thursday, January 22, 2026 lecture to his Beijing high school students, Professor Jiang explains how the British empire evolved into an offshore financial system."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"CbamEcNuDXo"},
     {"type":"url","url":"","label":"Backup"}

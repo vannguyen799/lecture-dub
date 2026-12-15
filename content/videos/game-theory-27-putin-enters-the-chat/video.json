@@ -2,11 +2,14 @@
   "slug": "game-theory-27-putin-enters-the-chat",
   "title": "Game Theory #27: Putin bước vào cuộc chơi (Putin Enters the Chat)",
   "description": "Giáo sư Jiang (Predictive History) phân tích chuyến thăm Bắc Kinh của Putin: vì sao quan hệ Nga – Trung mong manh hơn vẻ ngoài, và vì sao đại chiến lược của Putin nhằm phá vị thế đồng tiền dự trữ của đô la Mỹ bằng Triều Tiên, châu Âu, Iran và Nam bán cầu. Bài giảng ngày 21/5/2026, lồng tiếng Việt.",
-  "sources": [
-    {
-      "type": "youtube",
-      "id": "x83HcLWvHI8"
+  "i18n": {
+    "en": {
+      "title": "Game Theory #27: Putin Enters the Chat",
+      "description": "In this Thursday, May 21, 2026 lecture to his Beijing high school students Professor Jiang explains how Putin plans to defeat the American empire."
     }
+  },
+  "sources": [
+    {"type":"youtube","id":"x83HcLWvHI8"}
   ],
   "duration": 4373,
   "sourceLang": "en",

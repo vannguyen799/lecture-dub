@@ -2,6 +2,12 @@
   "slug": "game-theory-29-final-examination",
   "title": "Game Theory #29: Bài thi cuối kỳ (Final Examination)",
   "description": "Bài giảng ngày 28/5/2026: trong buổi học cuối trước khi rời trường, giáo sư Jiang (Predictive History) cảm ơn học sinh và cộng đồng Substack, rồi trả lời câu hỏi về đồng đô la, hội kín, trí tuệ nhân tạo, Israel, Iran, Nga, Trung Quốc và mục đích sống, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #29: Final Examination",
+      "description": "In this Thursday, May 28, 2026 lecture Professor Jiang answers your questions."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"RE2UribEFIo"}
   ],

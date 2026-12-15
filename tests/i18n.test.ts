@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_UI_LANG, MESSAGES, parseUiLang, translate, UI_LANGS } from '@/lib/i18n'
+import { DEFAULT_UI_LANG, localize, MESSAGES, ORIGINAL_DUB, parseUiLang, pickDubLang, translate, UI_LANGS } from '@/lib/i18n'
 
 describe('i18n', () => {
   it('defaults to English for missing or unknown saved values', () => {
@@ -22,5 +22,29 @@ describe('i18n', () => {
       'YouTube lỗi (mã 150) — đã chuyển sang R2',
     )
     expect(translate('en', 'player.prevTitle')).toBe('Previous: {title}')
+  })
+})
+
+describe('content in the UI language', () => {
+  const i18n = { en: { title: 'Game Theory #1: The Dating Game' } }
+  it('picks the variant for the UI language, else the base text', () => {
+    expect(localize('Trò chơi hẹn hò', i18n, 'en', 'title')).toBe('Game Theory #1: The Dating Game')
+    expect(localize('Trò chơi hẹn hò', i18n, 'vi', 'title')).toBe('Trò chơi hẹn hò')
+    expect(localize('Mô tả', i18n, 'en', 'description')).toBe('Mô tả')
+  })
+
+  it('dubs in the UI language when the video has it, else plays the original', () => {
+    expect(pickDubLang(['vi'], 'vi')).toBe('vi')
+    expect(pickDubLang(['vi'], 'en')).toBe(ORIGINAL_DUB)
+    expect(pickDubLang([], 'vi')).toBe(ORIGINAL_DUB)
+  })
+
+  it("keeps the viewer's own pick while the UI language is unchanged", () => {
+    expect(pickDubLang(['vi'], 'en', { lang: 'vi', ui: 'en' })).toBe('vi')
+    expect(pickDubLang(['vi'], 'vi', { lang: ORIGINAL_DUB, ui: 'vi' })).toBe(ORIGINAL_DUB)
+    // switching the UI language follows the new language again
+    expect(pickDubLang(['vi'], 'vi', { lang: ORIGINAL_DUB, ui: 'en' })).toBe('vi')
+    // a pick that this video doesn't have falls back to the UI rule
+    expect(pickDubLang(['vi'], 'en', { lang: 'fr', ui: 'en' })).toBe(ORIGINAL_DUB)
   })
 })

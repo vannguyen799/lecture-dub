@@ -2,6 +2,12 @@
   "slug": "game-theory-12-the-law-of-eschatological-convergence",
   "title": "Game Theory #12: Quy luật hội tụ mạt thế (The Law of Eschatological Convergence)",
   "description": "Giáo sư Jiang (Predictive History) giới thiệu quy luật hội tụ mạt thế: tìm những điểm mà các thuyết mạt thế cực đoan của nhiều tôn giáo cùng mong muốn để dự đoán cuộc chiến Mỹ – Iran, kể cả việc thánh đường Al-Aqsa bị phá hủy. Bài giảng ngày 12/3/2026, lồng tiếng Việt.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory #12: The Law of Eschatological Convergence",
+      "description": "In this Thursday, March 12, 2026 lecture to his Beijing high school students, Professor Jiang explains how extreme eschatologies drive geo-politics."
+    }
+  },
   "sources": [
     {"type":"youtube","id":"spg58Glfz68"},
     {"type":"url","url":"","label":"Backup"}

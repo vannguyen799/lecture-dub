@@ -131,7 +131,10 @@ export const videoMeta = (slug: string) => readJson<VideoMeta>(path.join(videoDi
 export function playlistItems(p: Playlist) {
   return p.items
     .filter((s) => fs.existsSync(path.join(videoDir(s), 'video.json')))
-    .map((s) => ({ slug: s, title: readJson<VideoMeta>(path.join(videoDir(s), 'video.json')).title, status: videoStatus(s) }))
+    .map((s) => {
+      const v = readJson<VideoMeta>(path.join(videoDir(s), 'video.json'))
+      return { slug: s, title: v.title, i18n: v.i18n, status: videoStatus(s) }
+    })
 }
 
 /** First playlist containing the video. */
@@ -139,5 +142,5 @@ export function playlistContext(slug: string): PlaylistContext | undefined {
   const p = listPlaylists().find((x) => x.items.includes(slug))
   if (!p) return undefined
   const items = playlistItems(p)
-  return { slug: p.slug, title: p.title, index: items.findIndex((i) => i.slug === slug), items }
+  return { slug: p.slug, title: p.title, i18n: p.i18n, index: items.findIndex((i) => i.slug === slug), items }
 }

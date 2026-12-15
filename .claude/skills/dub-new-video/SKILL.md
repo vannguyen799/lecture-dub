@@ -25,7 +25,8 @@ video when its phase 1 passes validation. Ask the user only for real decisions; 
 2. **ASR fixes** — read `source.json`; put recurring misrecognitions (names, terms) into `fixes.json`, re-run
    `pnpm dub ingest <ytId> --slug <slug>` (only rewrites `source.json` once segments exist), fix `src` in segments too.
 3. **Metadata** — `video.json`: Vietnamese `title` with the original in parentheses, 1–2 sentence `description`,
-   `speaker` profile (see `.claude/docs/voice-data.md`). `lang.json`: `voiceBrief`.
+   `i18n.en` = `{ title, description }` in English for the English UI (the original YouTube title and first line of
+   its description, which `ingest` puts in `title`/`description` before you translate them), `speaker` profile (see `.claude/docs/voice-data.md`). `lang.json`: `voiceBrief`.
 4. **Segments** → `dub-translate`: re-split at real pauses, translate to the syllable budget, add `say` / `delivery`
    where useful, `lexicon.json` for recurring names. Large videos: split by time range across sub-agents with the skill
    as brief, then unify names/terms/pronouns yourself.

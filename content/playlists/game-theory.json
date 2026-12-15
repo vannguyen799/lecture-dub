@@ -2,6 +2,12 @@
   "slug": "game-theory",
   "title": "Game Theory — Lý thuyết trò chơi (Predictive History)",
   "description": "Loạt bài giảng của giáo sư Jiang Xueqin áp dụng lý thuyết trò chơi vào lịch sử và thời sự thế giới.",
+  "i18n": {
+    "en": {
+      "title": "Game Theory (Predictive History)",
+      "description": "Professor Jiang Xueqin's lecture series applying game theory to history and world affairs."
+    }
+  },
   "youtubeList": "PLREQ8S3NPaQtA5_qIEiThLuhoFhssfcTV",
   "items": [
     "game-theory-01-the-dating-game",
