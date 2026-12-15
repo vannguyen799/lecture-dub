@@ -18,7 +18,7 @@ content/
       terms.json                               [{id,label,original?,explain,matchTarget[],matchSource[]}]
       chapters.json                            [{start,title}]
       lexicon.json                             [{match,say,note?}] — TTS pronunciation (phase 2 input)
-      voices/<voiceId>.json                    provider, voiceRef, model, settings, gain, notes, clips[] (CLI-written)
+      voices/<voiceId>.json                    provider, voiceRef, model, settings, gain, notes, render?, clips[] (CLI-written)
 public/media/<slug>/<code>/<voiceId>/NNNN-<hash>[-tNNN].mp3   dub clips, mono 64 kb/s
 public/music/*.mp3                                            background music (referenced from music.json)
 ```
@@ -32,4 +32,5 @@ public/music/*.mp3                                            background music (
   viewer switch. `?video=<url>` on the page URL overrides the source (testing / private links).
 - `video.music`: `undefined` → library default, `null` → no music, id → that track.
 - JSON files are written one array item per line (`writeJson`) so edits diff cleanly; keep that format when editing by hand.
+- `render: "ci"` on a VieNeu voice = GitHub Actions renders its new/changed lines on push (dub-voice skill).
 - Empty `text` is allowed for fillers ("Okay?", "[laughs]") — no clip is generated.

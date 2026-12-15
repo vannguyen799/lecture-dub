@@ -196,6 +196,11 @@ export interface VoiceTrack {
   /** Gain applied in the player (1 = as generated). */
   gain?: number
   notes?: string
+  /**
+   * `"ci"` = GitHub Actions (`.github/workflows/dub-render.yml`) renders this voice's new/changed lines on push and
+   * commits the clips back. Only free providers (`CI_PROVIDERS`, i.e. VieNeu) may be marked.
+   */
+  render?: 'ci'
   clips: VoiceClip[]
 }
 

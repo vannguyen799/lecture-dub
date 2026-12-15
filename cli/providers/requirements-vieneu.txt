@@ -1,0 +1,2 @@
+# VieNeu-TTS for the CI renderer (.github/workflows/dub-render.yml). Pinned so CI voices sound the same run to run.
+vieneu==3.8.7

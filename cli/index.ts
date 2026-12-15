@@ -1,5 +1,6 @@
 #!/usr/bin/env tsx
 /** pnpm dub <command> … — content tooling for Claude agents and humans. See AGENTS.md. */
+import { ciPlan } from './ci'
 import { ingest } from './ingest'
 import { ingestPlaylist } from './playlist'
 import { clean, prepare } from './prepare'
@@ -13,7 +14,8 @@ const HELP = `pnpm dub <command>
   ingest-playlist <playlist-url> --slug <slug> [--prefix p] [--skip ytId,ytId] [--delay 15]
   prepare <slug> [--every 10]        download a work copy + frame contact sheets (phase 1)
   clean <slug>                       delete the work copy
-  tts <slug> <lang> <voiceId> [--ids 1,2,3] [--force] [--concurrency 3]
+  tts <slug> <lang> <voiceId> [--ids 1,2,3] [--changed] [--force] [--concurrency 3]
+  ci-plan [slug] [--json]            voices marked "render": "ci" with new/changed lines (what CI renders)
   validate [slug]
   voices [--search text] [--lang vi]
   sample <elevenlabs|edge|piper> <voiceRef> "text" [--model eleven_v3] [--out f.mp3]`
@@ -32,6 +34,8 @@ async function main() {
       return clean(a)
     case 'tts':
       return tts(a)
+    case 'ci-plan':
+      return ciPlan(a)
     case 'validate':
       if (!validate(a)) process.exitCode = 1
       return

@@ -1,8 +1,10 @@
 /**
- * tts <slug> <lang> <voiceId> [--ids 3,7,12] [--force] [--concurrency 3]
+ * tts <slug> <lang> <voiceId> [--ids 3,7,12] [--changed] [--force] [--concurrency 3]
  * Generates one clip per non-empty segment. Raw provider output is cached in .cache/tts/<hash>.mp3 keyed by
  * (provider, voice, model, settings, lang, text) — only changed lines cost API credits. Then all clips are
  * re-placed on the timeline (lib/fit.ts), encoded to public/media/<slug>/<lang>/<voice>/ and the voice json updated.
+ * `--changed` limits synthesis to lines whose committed clip is missing or stale (hash differs) — it needs no raw cache,
+ * so CI (no .cache/tts from earlier runs) only renders what changed.
  */
 import fs from 'node:fs'
 import path from 'node:path'
@@ -35,6 +37,15 @@ export function speakable(seg: Pick<Segment, 'text' | 'say' | 'delivery'>, voice
 export const clipHash = (seg: Pick<Segment, 'text' | 'say' | 'delivery'>, voice: VoiceTrack, lang: string, lexicon: readonly LexiconEntry[] = []) =>
   sha(JSON.stringify([voice.provider, voice.voiceRef, voice.model ?? '', voice.settings ?? {}, lang, speakable(seg, voice, lexicon)]))
 
+/** Providers that are free to run unattended in CI (no API key, no cost). */
+export const CI_PROVIDERS: ReadonlySet<VoiceTrack['provider']> = new Set(['vieneu'])
+
+/** Segment ids (with text) whose clip is missing or no longer matches the line/voice → need (re)generation. */
+export function pendingIds(segments: readonly Segment[], voice: VoiceTrack, lang: string, lexicon: readonly LexiconEntry[] = []): number[] {
+  const bySeg = new Map(voice.clips.map((c) => [c.seg, c.hash]))
+  return segments.filter((s) => s.text.trim() && bySeg.get(s.id) !== clipHash(s, voice, lang, lexicon)).map((s) => s.id)
+}
+
 export async function tts(a: Args): Promise<void> {
   const [, slug, lang, voiceId] = a._
   if (!slug || !lang || !voiceId) throw new Error('usage: tts <slug> <lang> <voiceId> [--ids 1,2] [--force]')
@@ -43,7 +54,12 @@ export async function tts(a: Args): Promise<void> {
   const video = readJson<VideoMeta>(path.join(videoDir(slug), 'video.json'))
   const { segments } = loadLang(slug, lang)
   const lexicon = readJson<LexiconEntry[]>(path.join(langDir(slug, lang), 'lexicon.json'), [])
-  const only = str(a.ids)?.split(',').map(Number)
+  let only = str(a.ids)?.split(',').map(Number)
+  if (a.changed) {
+    const pending = pendingIds(segments, voice, lang, lexicon)
+    only = only ? only.filter((id) => pending.includes(id)) : pending
+    console.log(`${voiceId}: ${only.length} new/changed lines`)
+  }
   const force = Boolean(a.force)
   const allowed = (id: number) => !only || only.includes(id)
   const synth = providers[voice.provider]

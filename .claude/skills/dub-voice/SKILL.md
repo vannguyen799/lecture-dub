@@ -52,3 +52,12 @@ if they would run into the next line.
 - Expressiveness: comes from segment `delivery` cues (mapped to v3/v4 audio tags automatically) and punctuation
   (`…`, `—`, `!`, `?`). Re-roll flat takes with `--force --ids`.
 - Clips are encoded mono 64 kb/s mp3 into `public/media/…`; old unused files are removed automatically.
+
+## Rendering in CI (free VieNeu voices)
+- Add `"render": "ci"` to a voice file with `provider: "vieneu"` (other providers are refused: CI never runs paid TTS).
+  On every push that touches `content/videos/**`, `.github/workflows/dub-render.yml` runs `pnpm dub ci-plan`, then one
+  job per marked voice runs `pnpm dub tts <slug> <lang> <voice> --changed` and commits the clips + voice json back to the
+  same branch (on `main` it then starts the Pages deploy). `--changed` = lines whose committed clip is missing or stale.
+- Marking an existing voice renders nothing by itself; only new/edited lines do. A brand-new marked voice renders every
+  line: ~2–3× the lecture length, max ~5.5 h per job (re-run a timed-out job — saved raw takes let it resume).
+- Check locally what CI would do: `pnpm dub ci-plan`. Manual run: Actions → Render dub voices → Run workflow.

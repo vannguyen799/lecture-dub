@@ -4,7 +4,7 @@ import path from 'node:path'
 import { langDir, listPlaylists, listVideos, loadVideo, PUBLIC, readJson } from '@/lib/content'
 import type { Delivery, LexiconEntry } from '@/lib/types'
 import { findMentions, phraseRegex } from '@/lib/timeline'
-import { clipHash } from './tts'
+import { CI_PROVIDERS, clipHash } from './tts'
 import type { Args } from './util'
 
 const DELIVERY = new Set<Delivery>(['curious', 'questioning', 'emphatic', 'excited', 'serious', 'calm', 'ironic', 'amused', 'laughing', 'dramatic', 'sad', 'angry', 'whisper'])
@@ -42,6 +42,8 @@ export function validate(a: Args): boolean {
       const lexicon = readJson<LexiconEntry[]>(path.join(langDir(slug, code), 'lexicon.json'), [])
       if (L.voices.length && !L.voices.some((v) => v.id === L.meta.defaultVoice)) err(`${code}: defaultVoice "${L.meta.defaultVoice}" missing`)
       for (const v of L.voices) {
+        if (v.render !== undefined && v.render !== 'ci') err(`${code}/${v.id}: render must be "ci" or absent`)
+        if (v.render === 'ci' && !CI_PROVIDERS.has(v.provider)) err(`${code}/${v.id}: render "ci" needs a free provider (${[...CI_PROVIDERS].join(', ')}), not ${v.provider}`)
         const bySeg = new Map(v.clips.map((c) => [c.seg, c]))
         let stale = 0
         let missing = 0
