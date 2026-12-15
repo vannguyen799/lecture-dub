@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { activeAt, buildSubtitleCues, buildTermCards, findMentions, lastStartingBefore, visibleCards } from '@/lib/timeline'
+import { activeAt, buildSubtitleCues, buildTermCards, findMentions, lastStartingBefore, splitCues, visibleCards } from '@/lib/timeline'
 import { RESUME_KEY, parseStore, resumeTime, withPosition, withoutVideo } from '@/lib/resume'
 import type { VideoBundle, VideoSourceRef } from '@/lib/types'
 import { useT, useUiLang } from '@/components/i18n/useT'
@@ -18,6 +18,7 @@ import {
   unlockAudio,
 } from './platform'
 import styles from './Player.module.css'
+import { useSubFit } from './useSubFit'
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? ''
 const PREFS_KEY = 'lecture-dub:prefs'
@@ -165,7 +166,17 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   const voice = L?.voices.find((v) => v.id === voiceId) ?? L?.voices[0]
   const hasVoice = Boolean(voice?.clips.length)
   const translated = Boolean(L && L.segments.some((s) => s.text.trim()))
-  const subtitleCues = useMemo(() => (L ? buildSubtitleCues(L.segments, voice?.clips) : []), [L, voice])
+  // Subtitle chunks are sized to fit two lines of the band at its current width, so the band keeps one height.
+  const subsRef = useRef<HTMLDivElement>(null)
+  const subMainRef = useRef<HTMLDivElement>(null)
+  const subOrigRef = useRef<HTMLDivElement>(null)
+  const fit = useSubFit(subsRef, subMainRef, subOrigRef)
+  const subtitleCues = useMemo(() => (L ? buildSubtitleCues(L.segments, voice?.clips, fit.main) : []), [L, voice, fit.main])
+  const origMainCues = useMemo(() => (translated ? [] : splitCues(source.cues, fit.main)), [translated, source.cues, fit.main])
+  const origSmallCues = useMemo(
+    () => (translated && showOriginalSubs ? splitCues(source.cues, fit.orig) : []),
+    [translated, showOriginalSubs, source.cues, fit.orig],
+  )
   const termCards = useMemo(
     () => (L ? buildTermCards(L.terms, findMentions(L.terms, L.segments, source.cues, voice?.clips)) : []),
     [L, voice, source.cues],
@@ -506,9 +517,8 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   }, [popup])
 
   const sub = activeAt(subtitleCues, t)
-  const origCue = activeAt(source.cues, t)
-  const mainText = translated ? sub?.text : origCue?.text
-  const origText = translated && showOriginalSubs ? origCue?.text : undefined
+  const mainText = translated ? sub?.text : activeAt(origMainCues, t)?.text
+  const origText = translated && showOriginalSubs ? activeAt(origSmallCues, t)?.text : undefined
   const boardNow = activeAt(board, t)
   const cards = visibleCards(termCards, t, 2)
   const chapterSpans = useMemo(() => chapters.map((c) => ({ start: c.start, end: Infinity })), [chapters])
@@ -578,9 +588,19 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
           </aside>
         )}
 
-        <div className={styles.subs}>
-          <div className={styles.subMain}>{mainText ?? ''}</div>
-          {translated && showOriginalSubs && <div className={styles.subOrig}>{origText ?? ''}</div>}
+        <div
+          ref={subsRef}
+          className={`${styles.subs} ${translated && showOriginalSubs ? styles.withOrig : ''}`}
+          style={{ '--sub-lines': fit.lines } as React.CSSProperties}
+        >
+          <div ref={subMainRef} className={styles.subMain}>
+            {mainText ?? ''}
+          </div>
+          {translated && showOriginalSubs && (
+            <div ref={subOrigRef} className={styles.subOrig}>
+              {origText ?? ''}
+            </div>
+          )}
         </div>
 
         <div

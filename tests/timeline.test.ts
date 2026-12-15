@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { activeAt, buildSubtitleCues, buildTermCards, findMentions, phraseRegex, splitText, visibleCards } from '@/lib/timeline'
+import { activeAt, buildSubtitleCues, buildTermCards, findMentions, phraseRegex, splitCues, splitText, visibleCards } from '@/lib/timeline'
 import type { Segment, Term } from '@/lib/types'
 
 const seg = (id: number, start: number, end: number, text: string): Segment => ({ id, start, end, src: '', text })
@@ -71,5 +71,27 @@ describe('term matching', () => {
     ])
     expect(visibleCards(cards, 3).map((c) => c.term.id)).toEqual(['x', 'ww2'])
     expect(visibleCards(cards, 50)).toEqual([])
+  })
+})
+
+describe('splitText balance and splitCues', () => {
+  it('splits into even halves instead of a full chunk and a short tail', () => {
+    const text = 'Và đó chính là lý do vì sao chính quyền theo John Locke chỉ tồn tại để bảo vệ quyền sống của mỗi người.'
+    const parts = splitText(text, 80)
+    expect(parts.length).toBe(2)
+    expect(Math.min(...parts.map((p) => p.length))).toBeGreaterThan(30)
+  })
+  it('times original-subtitle chunks in proportion to their length and keeps short cues as they are', () => {
+    const cues = [
+      { start: 0, end: 10, text: 'short one' },
+      { start: 10, end: 20, text: 'a fairly long original line, that needs to be cut into two parts for a phone' },
+    ]
+    const out = splitCues(cues, 50)
+    expect(out[0]).toEqual(cues[0])
+    expect(out.length).toBe(3)
+    expect(out[1].start).toBe(10)
+    expect(out[2].end).toBe(20)
+    expect(out[1].end).toBe(out[2].start)
+    for (const c of out) expect(c.text.length).toBeLessThanOrEqual(50)
   })
 })

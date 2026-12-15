@@ -166,11 +166,17 @@
   }
 }
 
-/* Subtitle band under the video — never covers the picture. */
+/* Subtitle band under the video — never covers the picture. It keeps room for --sub-lines lines of each subtitle
+   (2 on phones, 1 on wide screens; set by Player, which splits longer lines into timed chunks that fit),
+   so a line going from one to two rows moves nothing. */
 .subs {
+  --sub-main: clamp(17px, 1.6vw, 24px);
+  --sub-orig: clamp(13px, 1.1vw, 16px);
+  --sub-pad: 10px;
+  --sub-lines: 2;
   grid-area: subs;
-  min-height: 92px;
-  padding: 10px 24px;
+  min-height: calc(2 * var(--sub-pad) + var(--sub-lines) * 1.35 * var(--sub-main));
+  padding: var(--sub-pad) 24px;
   text-align: center;
   background: #0d0f12;
   display: flex;
@@ -182,15 +188,18 @@
 .stage.full .subs {
   border-radius: 0;
 }
+.subs.withOrig {
+  min-height: calc(2 * var(--sub-pad) + 4px + var(--sub-lines) * 1.35 * (var(--sub-main) + var(--sub-orig)));
+}
 .subMain {
-  font-size: clamp(17px, 1.6vw, 24px);
+  font-size: var(--sub-main);
   font-weight: 600;
   line-height: 1.35;
   color: #fff;
   min-height: 1.35em;
 }
 .subOrig {
-  font-size: clamp(13px, 1.1vw, 16px);
+  font-size: var(--sub-orig);
   line-height: 1.35;
   color: #9aa5b1;
   font-style: italic;
@@ -409,8 +418,8 @@
     border-radius: 0 0 8px 8px;
   }
   .subs {
-    padding: 8px 12px;
-    min-height: 76px;
+    --sub-pad: 8px;
+    padding: var(--sub-pad) 12px;
   }
   /* fullscreen on a small screen: no room for the side panel under the video */
   .stage.full {

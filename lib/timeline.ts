@@ -27,17 +27,15 @@ export function activeAt<T extends Span>(items: readonly T[], t: number): T | un
   return i >= 0 && t < items[i].end ? items[i] : undefined
 }
 
-/** Split long text into subtitle-sized chunks at sentence/comma/word boundaries. */
-export function splitText(text: string, maxChars = 86): string[] {
-  const clean = text.replace(/\s+/g, ' ').trim()
-  if (clean.length <= maxChars) return clean ? [clean] : []
+/** Greedy split at sentence/comma/word boundaries, each chunk at most `limit` characters. */
+function greedySplit(clean: string, limit: number): string[] {
   const parts = clean.split(/(?<=[.?!;:,])\s+/)
   const out: string[] = []
   let cur = ''
   for (let p of parts) {
-    while (p.length > maxChars) {
-      let cut = p.lastIndexOf(' ', maxChars)
-      if (cut <= 0) cut = maxChars
+    while (p.length > limit) {
+      let cut = p.lastIndexOf(' ', limit)
+      if (cut <= 0) cut = limit
       if (cur) {
         out.push(cur)
         cur = ''
@@ -45,12 +43,49 @@ export function splitText(text: string, maxChars = 86): string[] {
       out.push(p.slice(0, cut))
       p = p.slice(cut).trim()
     }
-    if (cur && cur.length + 1 + p.length > maxChars) {
+    if (cur && cur.length + 1 + p.length > limit) {
       out.push(cur)
       cur = p
     } else cur = cur ? `${cur} ${p}` : p
   }
   if (cur) out.push(cur)
+  return out
+}
+
+/**
+ * Split long text into subtitle-sized chunks at sentence/comma/word boundaries, at most `maxChars` each.
+ * Chunks are balanced (two halves of a long line rather than a full line and a two-word tail).
+ */
+export function splitText(text: string, maxChars = 86): string[] {
+  const clean = text.replace(/\s+/g, ' ').trim()
+  if (clean.length <= maxChars) return clean ? [clean] : []
+  const fewest = greedySplit(clean, maxChars).length
+  const even = Math.ceil(clean.length / fewest)
+  for (const limit of [Math.ceil(even * 1.15), Math.ceil(even * 1.3)]) {
+    if (limit >= maxChars) break
+    const balanced = greedySplit(clean, limit)
+    if (balanced.length === fewest) return balanced
+  }
+  return greedySplit(clean, maxChars)
+}
+
+/** Split every cue longer than `maxChars` into chunks timed in proportion to their length (original subtitles). */
+export function splitCues<T extends Span & { text: string }>(cues: readonly T[], maxChars: number): T[] {
+  const out: T[] = []
+  for (const c of cues) {
+    const chunks = splitText(c.text, maxChars)
+    if (chunks.length <= 1) {
+      out.push(c)
+      continue
+    }
+    const total = chunks.reduce((n, x) => n + x.length, 0)
+    let a = c.start
+    chunks.forEach((chunk, k) => {
+      const b = k === chunks.length - 1 ? c.end : a + ((c.end - c.start) * chunk.length) / total
+      out.push({ ...c, text: chunk, start: a, end: b })
+      a = b
+    })
+  }
   return out
 }
 
@@ -63,7 +98,7 @@ export interface SubtitleCue extends Span {
  * Translated subtitle cues. Timing follows the dub clip when one exists (so the text matches the voice),
  * otherwise the original speech span. Long lines are split proportionally to character count.
  */
-export function buildSubtitleCues(segments: readonly Segment[], clips: readonly VoiceClip[] = []): SubtitleCue[] {
+export function buildSubtitleCues(segments: readonly Segment[], clips: readonly VoiceClip[] = [], maxChars = 86): SubtitleCue[] {
   const bySeg = new Map(clips.map((c) => [c.seg, c]))
   const timed = segments
     .filter((s) => s.text.trim())
@@ -75,7 +110,7 @@ export function buildSubtitleCues(segments: readonly Segment[], clips: readonly 
   const out: SubtitleCue[] = []
   timed.forEach((s, i) => {
     const next = timed[i + 1]?.start ?? Number.POSITIVE_INFINITY
-    const chunks = splitText(s.text)
+    const chunks = splitText(s.text, maxChars)
     const total = chunks.reduce((n, c) => n + c.length, 0) || 1
     let a = s.start
     chunks.forEach((chunk, k) => {
