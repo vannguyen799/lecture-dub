@@ -18,6 +18,7 @@ const en = {
   'site.lessonsDone': { one: '{n} lesson · {done} translated', other: '{n} lessons · {done} translated' },
   'site.empty': 'No videos yet. See AGENTS.md → adding a new video.',
   'site.uiLanguage': 'Interface language',
+  'site.allLessons': 'All lessons',
   'status.ingested': 'Original subtitles',
   'status.translated': 'Translated',
   'status.voiced': 'Dubbed',
@@ -72,6 +73,7 @@ const vi: Record<MsgKey, Message> = {
   'site.lessonsDone': '{n} bài · {done} đã dịch',
   'site.empty': 'Chưa có video. Xem AGENTS.md → quy trình thêm video mới.',
   'site.uiLanguage': 'Ngôn ngữ giao diện',
+  'site.allLessons': 'Tất cả bài giảng',
   'status.ingested': 'Phụ đề gốc',
   'status.translated': 'Đã dịch',
   'status.voiced': 'Lồng tiếng',
@@ -151,4 +153,10 @@ export interface DubChoice {
 export function pickDubLang(available: string[], ui: string, chosen?: DubChoice | null): string {
   if (chosen && chosen.ui === ui && (chosen.lang === ORIGINAL_DUB || available.includes(chosen.lang))) return chosen.lang
   return available.includes(ui) ? ui : ORIGINAL_DUB
+}
+
+/** A list title without its series prefix ("Game Theory #7: America's Game" → "America's Game"); the list shows the number. */
+export function shortTitle(title: string | undefined): string | undefined {
+  const m = title?.match(/^[^#:]{1,60}#\s?\d+\s*[:.\-–—]\s*(.+)$/)
+  return m ? m[1] : title
 }

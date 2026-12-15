@@ -120,10 +120,8 @@
 }
 .side h3 {
   margin: 0 0 8px;
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #8a8a8a;
+  font-size: 13px;
+  color: #8f98a3;
   font-weight: 600;
 }
 .muted {
@@ -144,7 +142,7 @@
 }
 .cardTitle {
   font-weight: 600;
-  font-size: 14px;
+  font-size: 15px;
   color: #f0f0f0;
 }
 .cardTitle::first-letter {
@@ -157,9 +155,9 @@
 }
 .cardBody {
   margin-top: 2px;
-  font-size: 13px;
-  line-height: 1.45;
-  color: #c4c4c4;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #cdd2d8;
 }
 @keyframes fadeIn {
   from {
@@ -297,10 +295,9 @@
   color: #cfcfcf;
 }
 .popupTitle {
-  font-size: 11px;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: #8a8a8a;
+  font-size: 13px;
+  font-weight: 600;
+  color: #8f98a3;
 }
 .field {
   display: flex;
@@ -383,9 +380,9 @@
   flex-wrap: wrap;
   gap: 10px;
   align-items: center;
-  font-size: 13px;
-  color: #a8a8a8;
-  padding: 0 2px;
+  font-size: 14px;
+  color: #8f98a3;
+  padding: 0 4px;
 }
 .badge {
   border: 1px solid #33373d;
@@ -434,8 +431,20 @@
   }
 }
 @media (max-width: 600px) {
+  /* Phones: the seek bar gets its own full-width row above the buttons, so it stays long enough to aim at. */
   .controls {
-    padding: 4px;
+    padding: 2px 4px 4px;
+    flex-wrap: wrap;
+  }
+  .seekWrap {
+    order: -1;
+    flex-basis: 100%;
+    margin: 0 6px;
+    height: 22px;
+  }
+  .time {
+    margin-right: auto;
+    margin-left: 6px;
   }
   .skip {
     display: none;

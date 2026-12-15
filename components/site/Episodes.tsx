@@ -16,7 +16,7 @@ export default function Episodes({ items, current }: { items: (PlaylistItemRef &
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={it.thumb} alt="" loading="lazy" />
           <span className="t">
-            <Loc text={it.title} i18n={it.i18n} field="title" />
+            <Loc text={it.title} i18n={it.i18n} field="title" short />
           </span>
           <span className={`s ${it.status}`}>
             <T k={`status.${it.status}`} />

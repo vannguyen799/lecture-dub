@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_UI_LANG, localize, MESSAGES, ORIGINAL_DUB, parseUiLang, pickDubLang, translate, UI_LANGS } from '@/lib/i18n'
+import { DEFAULT_UI_LANG, localize, MESSAGES, ORIGINAL_DUB, parseUiLang, pickDubLang, shortTitle, translate, UI_LANGS } from '@/lib/i18n'
 
 describe('i18n', () => {
   it('defaults to English for missing or unknown saved values', () => {
@@ -46,5 +46,16 @@ describe('content in the UI language', () => {
     expect(pickDubLang(['vi'], 'vi', { lang: ORIGINAL_DUB, ui: 'en' })).toBe('vi')
     // a pick that this video doesn't have falls back to the UI rule
     expect(pickDubLang(['vi'], 'en', { lang: 'fr', ui: 'en' })).toBe(ORIGINAL_DUB)
+  })
+})
+
+describe('shortTitle', () => {
+  it('drops a series prefix with a lesson number', () => {
+    expect(shortTitle("Game Theory #7: America's Game")).toBe("America's Game")
+    expect(shortTitle('Game Theory #7: Trò chơi của nước Mỹ (America’s Game)')).toBe('Trò chơi của nước Mỹ (America’s Game)')
+  })
+  it('keeps titles without a numbered prefix', () => {
+    expect(shortTitle('A lecture: on time')).toBe('A lecture: on time')
+    expect(shortTitle(undefined)).toBeUndefined()
   })
 })

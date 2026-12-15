@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import LangSwitch from '@/components/i18n/LangSwitch'
-import { Loc } from '@/components/i18n/useT'
+import { Loc, T } from '@/components/i18n/useT'
 import Player from '@/components/player/Player'
 import Episodes, { thumb } from '@/components/site/Episodes'
 import { listVideos, loadVideo, videoMeta } from '@/lib/content'
@@ -26,12 +26,12 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
     <main>
       <header className="site">
         {bundle.playlist ? (
-          <Link href={`/p/${bundle.playlist.slug}/`}>
+          <Link className="crumb" href={`/p/${bundle.playlist.slug}/`}>
             ← <Loc text={bundle.playlist.title} i18n={bundle.playlist.i18n} field="title" /> · {bundle.playlist.index + 1}/
             {bundle.playlist.items.length}
           </Link>
         ) : (
-          <Link href="/">← Lecture Dub</Link>
+          <Link className="crumb" href="/">← Lecture Dub</Link>
         )}
         <h1>
           <Loc text={bundle.video.title} i18n={bundle.video.i18n} field="title" />
@@ -46,9 +46,9 @@ export default async function VideoPage({ params }: { params: Promise<{ slug: st
       )}
       {bundle.playlist && (
         <>
-          <div className="section-title">
-            <Loc text={bundle.playlist.title} i18n={bundle.playlist.i18n} field="title" />
-          </div>
+          <h2 className="section-title">
+            <T k="site.allLessons" />
+          </h2>
           <Episodes
             current={slug}
             items={bundle.playlist.items.map((it) => ({ ...it, thumb: thumb(videoMeta(it.slug).sources) }))}

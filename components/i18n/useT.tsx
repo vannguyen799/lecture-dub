@@ -1,6 +1,6 @@
 'use client'
 import { useCallback, useEffect, useSyncExternalStore } from 'react'
-import { DEFAULT_UI_LANG, localize, parseUiLang, translate, type MsgKey, type UiLang, type Vars } from '@/lib/i18n'
+import { DEFAULT_UI_LANG, localize, parseUiLang, shortTitle, translate, type MsgKey, type UiLang, type Vars } from '@/lib/i18n'
 import type { LocalizedText, TextVariants } from '@/lib/types'
 
 const KEY = 'lecture-dub:ui-lang'
@@ -56,6 +56,7 @@ export function HtmlLang() {
 }
 
 /** A video or playlist title/description in the UI language (falls back to the base text). */
-export function Loc({ text, i18n, field }: { text?: string; i18n?: TextVariants; field: keyof LocalizedText }) {
-  return <>{localize(text, i18n, useUiLang(), field)}</>
+export function Loc({ text, i18n, field, short }: { text?: string; i18n?: TextVariants; field: keyof LocalizedText; short?: boolean }) {
+  const s = localize(text, i18n, useUiLang(), field)
+  return <>{short ? shortTitle(s) : s}</>
 }

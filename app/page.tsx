@@ -18,9 +18,9 @@ export default function Home() {
       </header>
       {playlists.length > 0 && (
         <>
-          <div className="section-title">
+          <h2 className="section-title">
             <T k="site.playlists" />
-          </div>
+          </h2>
           <div className="grid">
             {playlists.map((p) => {
               const items = playlistItems(p)
@@ -46,9 +46,9 @@ export default function Home() {
       )}
       {videos.length > 0 && (
         <>
-          <div className="section-title">
+          <h2 className="section-title">
             <T k="site.singleVideos" />
-          </div>
+          </h2>
           <div className="grid">
             {videos.map((v) => (
               <Link key={v.slug} href={`/v/${v.slug}/`} className="tile">

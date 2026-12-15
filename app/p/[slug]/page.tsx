@@ -28,11 +28,11 @@ export default async function PlaylistPage({ params }: { params: Promise<{ slug:
   return (
     <main>
       <header className="site">
-        <Link href="/">← Lecture Dub</Link>
+        <Link className="crumb" href="/">← Lecture Dub</Link>
         <h1>
           <Loc text={p.title} i18n={p.i18n} field="title" />
         </h1>
-        <span className="crumb">
+        <span className="count">
           <T k="site.lessonsDone" v={{ n: items.length, done }} />
         </span>
         <LangSwitch />
