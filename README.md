@@ -23,6 +23,9 @@ Vietnamese.
 - **Term cards:** short explanations that pop up whenever a key term comes up.
 - **Chapters and playlists:** jump between sections of a lecture, see which lectures are translated or dubbed, and let
   the next one play on its own.
+- **Site language:** switch the interface between English and Vietnamese in the page header. Lecture titles and the
+  default dub language follow your choice.
+- **Pick up where you left off:** each lecture remembers where you stopped and starts there next time.
 - **Works anywhere:** on a phone, in full screen, with your settings remembered in the browser.
 
 Keyboard: `Space` or `K` to play or pause, `←` `→` to skip 5 seconds, `F` for full screen, `M` to mute the original
