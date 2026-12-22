@@ -21,7 +21,7 @@ describe('i18n', () => {
     expect(translate('vi', 'player.sourceFailed', { from: 'YouTube', why: 'mã 150', to: 'R2' })).toBe(
       'YouTube lỗi (mã 150) — đã chuyển sang R2',
     )
-    expect(translate('en', 'player.prevTitle')).toBe('Previous: {title}')
+    expect(translate('en', 'player.failCode')).toBe('code {code}')
   })
 })
 

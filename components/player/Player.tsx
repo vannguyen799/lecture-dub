@@ -7,7 +7,7 @@ import { useT, useUiLang } from '@/components/i18n/useT'
 import { ORIGINAL_DUB, localize, pickDubLang, type DubChoice } from '@/lib/i18n'
 import Board from './Board'
 import { DubEngine, SmoothClock } from './dubEngine'
-import { IconBack, IconFull, IconFwd, IconGear, IconList, IconNext, IconPause, IconPlay, IconPrev } from './icons'
+import { IconBack, IconFull, IconFwd, IconGear, IconList, IconPause, IconPlay } from './icons'
 import { createHtmlVideoSource, createYouTubeSource, type MediaSource } from './sources'
 import {
   FULLSCREEN_EVENTS,
@@ -365,7 +365,6 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
   }, [unlockSound])
 
   // ---- playlist navigation ----
-  const prevItem = playlist && playlist.index > 0 ? playlist.items[playlist.index - 1] : undefined
   const nextItem = playlist && playlist.index + 1 < playlist.items.length ? playlist.items[playlist.index + 1] : undefined
   const goTo = useCallback((slug: string, autoplay: boolean) => {
     location.href = `${BASE}/v/${slug}/${autoplay ? '?autoplay=1' : ''}`
@@ -611,23 +610,13 @@ export default function Player({ bundle }: { bundle: VideoBundle }) {
           onFocus={poke}
           onInput={poke}
         >
-          {prevItem && (
-            <button className={styles.icon} onClick={() => goTo(prevItem.slug, false)} title={tr('player.prevTitle', { title: localize(prevItem.title, prevItem.i18n, uiLang, 'title') ?? '' })} aria-label={tr('player.prev')}>
-              <IconPrev />
-            </button>
-          )}
+          <button className={styles.icon} onClick={() => seekBy(-10)} title={tr('player.back10')} aria-label={tr('player.back10')}>
+            <IconBack />
+          </button>
           <button className={styles.icon} onClick={togglePlay} aria-label={tr(playing ? 'player.pause' : 'player.play')}>
             {playing ? <IconPause /> : <IconPlay />}
           </button>
-          {nextItem && (
-            <button className={styles.icon} onClick={() => goTo(nextItem.slug, false)} title={tr('player.nextTitle', { title: localize(nextItem.title, nextItem.i18n, uiLang, 'title') ?? '' })} aria-label={tr('player.next')}>
-              <IconNext />
-            </button>
-          )}
-          <button className={`${styles.icon} ${styles.skip}`} onClick={() => seekBy(-10)} aria-label={tr('player.back10')}>
-            <IconBack />
-          </button>
-          <button className={`${styles.icon} ${styles.skip}`} onClick={() => seekBy(10)} aria-label={tr('player.fwd10')}>
+          <button className={styles.icon} onClick={() => seekBy(10)} title={tr('player.fwd10')} aria-label={tr('player.fwd10')}>
             <IconFwd />
           </button>
           <div className={styles.seekWrap}>

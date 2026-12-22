@@ -15,22 +15,18 @@ export const IconBack = () => (
   <svg {...P}>
     <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
     <path d="M3 3v5h5" />
+    <text x="12" y="15.2" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="currentColor" stroke="none">
+      10
+    </text>
   </svg>
 )
 export const IconFwd = () => (
   <svg {...P}>
     <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
     <path d="M21 3v5h-5" />
-  </svg>
-)
-export const IconPrev = () => (
-  <svg {...P}>
-    <path d="M18 5l-9 7 9 7zM6 5v14" />
-  </svg>
-)
-export const IconNext = () => (
-  <svg {...P}>
-    <path d="M6 5l9 7-9 7zM18 5v14" />
+    <text x="12" y="15.2" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="currentColor" stroke="none">
+      10
+    </text>
   </svg>
 )
 export const IconGear = () => (
