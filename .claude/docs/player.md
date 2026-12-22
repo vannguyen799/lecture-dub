@@ -33,8 +33,8 @@
   from the gear / list icons (close on outside click or Esc). Chapter boundaries are ticks on the seek bar.
 - No voice for the language → original audio plays at full volume, settings show "Chưa có"; no translation →
   the original cue is shown as the main subtitle and a "Chưa dịch" badge appears.
-- Playlist: `bundle.playlist` (first playlist containing the video) → prev/next buttons, episode list under the
-  player, auto-advance on end (`?autoplay=1`, toggle in settings). Pages: `/p/<playlist>/`, `/v/<video>/`.
+- Playlist: `bundle.playlist` (first playlist containing the video) → episode list under the player (the only way to
+  change lesson by hand; the bar's buttons around play seek ∓10 s), auto-advance on end (`?autoplay=1`, toggle in settings). Pages: `/p/<playlist>/`, `/v/<video>/`.
 - Board panel: `Board.tsx` renders the board markup (`lib/board.ts`); unchanged lines keep their React key so only new
   lines animate ("write in").
 - Keys: Space/K play, ←/→ 5 s, F fullscreen, M mute original, Esc closes popups.
